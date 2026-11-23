@@ -30,7 +30,15 @@ document.addEventListener('DOMContentLoaded',function(){
     var users=read(USERS_KEY)||{},u=users["demo@example.com"];
     if(u&&u.name==="Demo"&&!("role" in u)&&!("active" in u)){delete users["demo@example.com"];write(USERS_KEY,users)}
   }
-  var ready=dropDemoRecord();
+  /* The Administrator for this site. Only its salt and hash are in the code, never the password. It is added to a browser that has no active Administrator, so the sign-in screen always works. */
+  var OWNER={email:"medafrosuppliesltd@gmail.com",name:"ADMIN",role:"admin",active:true,salt:"d9351da2acd8c91d7ff25b0abd333972",hash:"aacfcfe95e07f480b2acf39be44dffa12999b6aac4da6118d2a1e6ed096aec21"};
+  function seedOwner(){
+    var users=read(USERS_KEY)||{};
+    if(users[OWNER.email]||hasActiveAdmin(users))return;
+    users[OWNER.email]=Object.assign({created:Date.now()},OWNER);
+    write(USERS_KEY,users);
+  }
+  var ready=dropDemoRecord().then(seedOwner);
   // Used by the verification dialog before posting: matches a username (name, email or email prefix) and password.
   // Returns the email of the account whose username and password match, or null.
   window.ncFindLogin=async function(name,pw){
@@ -54,33 +62,8 @@ document.addEventListener('DOMContentLoaded',function(){
   setNovaTheme(savedTheme);
   $('themeToggle').addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme')||'light';setNovaTheme(current==='dark'?'light':'dark')});
 
-  /* First run: while no active Administrator exists, the sign-in form creates the first one. */
-  var setupMode=false;
+  /* Sign-in only: the screen always starts at Log in. Accounts are added by an Administrator under Users & Roles. */
   function hasActiveAdmin(users){return Object.keys(users).some(function(e){var u=users[e];return !!u&&(u.role||"admin")==="admin"&&u.active!==false})}
-  function setSetupMode(on){
-    setupMode=on;
-    $("setupNameField").hidden=!on;$("setupPw2Field").hidden=!on;
-    $("title").textContent=on?"Set up NovaCore":"Welcome back";
-    $("sub").textContent=on?"Create the Administrator account. You use it to sign in and to add other users.":"Log in to your account.";
-    $("submit").textContent=on?"Create account":"Log in";
-    $("password").setAttribute("autocomplete",on?"new-password":"current-password");
-  }
-  async function refreshMode(){await ready;setSetupMode(!hasActiveAdmin(read(USERS_KEY)||{}))}
-  async function createFirstAdmin(email,pw){
-    var name=$("setupName").value.trim(),pw2=$("setupPw2").value,users=read(USERS_KEY)||{};
-    if(!name){say("Enter your name.","error");return}
-    if(pw.length<8){say("Password must be at least 8 characters.","error");return}
-    if(pw!==pw2){say("The two passwords do not match.","error");return}
-    if(users[email]){say("An account with this email already exists.","error");return}
-    var btn=$("submit");btn.disabled=true;
-    try{
-      var h=await hash(pw);
-      users[email]={email:email,name:name,role:"admin",active:true,salt:h.salt,hash:h.hash,created:Date.now()};
-      write(USERS_KEY,users);write(SESSION_KEY,{email:email});
-      setSetupMode(false);showHome(users[email]);
-    }catch(err){say("Something went wrong. Try again.","error")}
-    finally{btn.disabled=false}
-  }
 
   function showHome(user){
     document.querySelector('main').hidden=true;document.body.classList.add('app');
@@ -89,7 +72,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   function showAuth(){
     $('home').hidden=true;document.querySelector('main').hidden=false;document.body.classList.remove('app');
-    $('form').reset();say('');refreshMode();
+    $('form').reset();say('');
   }
 
   $("toggle").onclick=function(){
@@ -104,7 +87,6 @@ document.addEventListener('DOMContentLoaded',function(){
     var email=$("email").value.trim().toLowerCase(), pw=$("password").value;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say("Enter a valid email address.","error");return}
     if(!pw){say("Enter your password.","error");return}
-    if(setupMode){await createFirstAdmin(email,pw);return}
     var btn=$("submit");btn.disabled=true;say("");
     try{
       var users=read(USERS_KEY)||{};
@@ -122,7 +104,6 @@ document.addEventListener('DOMContentLoaded',function(){
     }finally{btn.disabled=false}
   });
 
-  refreshMode();
   $('logout').onclick=function(){drop(SESSION_KEY);$('umenu').hidden=true;showAuth()};
   $('umb').onclick=function(e){e.stopPropagation();$('umenu').hidden=!$('umenu').hidden};
   document.addEventListener('click',function(){$('umenu').hidden=true});

@@ -16,10 +16,6 @@
     <h1 id="title">Welcome back</h1>
     <p class="sub" id="sub">Log in to your account.</p>
     <form id="form" novalidate>
-      <div class="field" id="setupNameField" hidden>
-        <label for="setupName">Your name</label>
-        <input id="setupName" autocomplete="name">
-      </div>
       <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" required>
@@ -30,10 +26,6 @@
           <input id="password" type="password" autocomplete="current-password" required>
           <button type="button" id="toggle" aria-label="Show password">Show</button>
         </div>
-      </div>
-      <div class="field" id="setupPw2Field" hidden>
-        <label for="setupPw2">Confirm password</label>
-        <input id="setupPw2" type="password" autocomplete="new-password">
       </div>
       <p class="msg" id="msg" role="alert"></p>
       <button class="primary" id="submit" type="submit">Log in</button>

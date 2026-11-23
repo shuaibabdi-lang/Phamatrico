@@ -10,7 +10,7 @@ favicon.svg, favicon.png   the NC tab icon (aqua background)
 
 Keep the folder structure together. Open index.html in Chrome or Edge.
 Data is still stored in the browser (localStorage); there is no server yet.
-The first time the app opens, the sign-in form asks you to create the Administrator account.
+The sign-in screen only signs in; there is no public sign-up. The site Administrator account is built in. Administrators add other users under Admin Mgr, Users & Roles.
 
 Expenses start as Unposted. Post asks for a username and password; a posted expense cannot be changed or deleted.
 For a customer who is not registered (Registered box unticked on customer setup), invoices, customer statements and
