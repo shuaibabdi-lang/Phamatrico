@@ -4895,11 +4895,8 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
 
   window.ncUsersOpen=function(){renderUsers();renderRoles();umsg('usMsg','');umsg('usRoleMsg','')};
 
-  var s=read(SESSION_KEY), all=read(USERS_KEY);
-  if(s&&all&&all[s.email]){
-    if(all[s.email].active!==false&&inAccessHours(all[s.email]))showHome(all[s.email]);
-    else{drop(SESSION_KEY);if(all[s.email].active!==false){var hr0=roleHours(all[s.email]);say("Sign-in for this account is allowed only between "+hr0.from+" and "+hr0.to+".","error")}}
-  }
+  /* Every page load starts at Log in: a session left from an earlier visit or a refresh is ended here. */
+  drop(SESSION_KEY);
   /* Every 30 seconds: a signed-in user whose allowed hours have ended is signed out. */
   setInterval(function(){
     var s2=read(SESSION_KEY);if(!s2||!s2.email)return;
