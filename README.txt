@@ -13,6 +13,7 @@ Data is still stored in the browser (localStorage); there is no server yet.
 The sign-in screen only signs in; there is no public sign-up. The site Administrator account is built in. Administrators add other users under Admin Mgr, Users & Roles.
 
 Expenses start as Unposted. Post asks for a username and password; a posted expense cannot be changed or deleted.
+Admin Mgr > Clear Posted Records removes every posted document and posted stock journal line, to start fresh. Items, suppliers, customers, company details and users are kept, drafts are not affected, and a backup file downloads first. It asks for your own password; the screen is open to the Administrator role by default.
 For a customer who is not registered (Registered box unticked on customer setup), invoices, customer statements and
 quotations leave out company details, the logo and payment details. Registered customers keep them.
 

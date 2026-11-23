@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   function showHome(user){
     document.querySelector('main').hidden=true;document.body.classList.add('app');
-    $('home').hidden=false;applyNav();show('dash');
+    $('home').hidden=false;applyNav();show(takeOpenView()||'dash');
     $('uname').textContent=(user.name||user.email.split('@')[0]).toUpperCase();
   }
   function showAuth(){
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(){$('umenu').hidden=true});
   $('burger').onclick=function(){$('home').classList.toggle('collapsed')};
   $('home').classList.remove('collapsed');
-  var items=[['◔','NovaCore Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿']]]];
+  var items=[['◔','NovaCore Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿'],['sec-clear','Clear Posted Records','⊘']]]];
   var VT={},PN={};
   $('nav').innerHTML=items.map(function(i,n){
     var sub=i[2]?`<div class='sub${n?'':' open'}' id='sub${n}'>`+i[2].map(function(s){VT[s[0]]=s[1];PN[s[0]]=i[1];return `<button data-view='${s[0]}'>${s[2]?`<span>${s[2]}</span>`:''}${s[1]}</button>`}).join('')+'</div>':'';
@@ -131,13 +131,14 @@ document.addEventListener('DOMContentLoaded',function(){
     document.addEventListener('click',function(){menu.hidden=true});
   })();
   function show(v){
+    document.body.classList.toggle('plain-list',['p-supplier-invoices','s-cash-inv','s-invoice','inv-journal'].indexOf(v)>-1);
     if(!canView(v))v=firstView()||'noaccess';
     /* Always close the full-screen New/Edit Quotation workspace before changing modules.
        This keeps the quotation overlay from covering Dashboard, Inventory, Customers, etc. */
     var quotationOverlay=$('qModal');
     if(quotationOverlay) quotationOverlay.hidden=true;
     if($('crModal'))$('crModal').hidden=true;if($('spModal'))$('spModal').hidden=true;
-    $('v-dash').hidden=v!=='dash';$('v-invrep').hidden=v!=='inv-reports';$('v-ij').hidden=v!=='inv-journal';$('v-stm').hidden=v!=='stock-move';if(v!=='stock-move'&&window.stmClose)window.stmClose();$('v-cn').hidden=v!=='s-credit';$('v-gr').hidden=v!=='p-goods-returned';if(v==='s-credit'&&window.cnOpen)window.cnOpen();if(v==='p-goods-returned'&&window.grOpen)window.grOpen();$('v-sm').hidden=v!=='stock-mgr';$('v-inv').hidden=v!=='inv-setup';$('v-cust').hidden=v!=='s-cust-setup';$('v-quotes').hidden=v!=='s-quotes';$('v-cash').hidden=v!=='s-cash-inv';$('v-sinv').hidden=v!=='s-invoice';$('v-supinv').hidden=v!=='p-supplier-invoices';$('v-supay').hidden=v!=='cb-supplier-payments';$('v-crec').hidden=v!=='cb-customer-receipts';$('v-sstmt').hidden=v!=='p-supplier-statements';$('v-cstmt').hidden=v!=='s-statement';$('v-cbacc').hidden=v!=='cb-acc-setup';$('v-supplier').hidden=String(v).indexOf('p-')!==0||v==='p-supplier-invoices'||v==='p-supplier-statements'||v==='p-goods-returned';if($('ciModal'))$('ciModal').hidden=true;if($('siModal'))$('siModal').hidden=true;$('v-users').hidden=v!=='sec-users';$('v-noaccess').hidden=v!=='noaccess';$('v-co').hidden=!(v==='co-details'||v==='co-invoice'||v==='co-reps');$('coDetails').hidden=v!=='co-details';$('coInvoice').hidden=v!=='co-invoice';$('coReps').hidden=v!=='co-reps';if(v==='co-details'||v==='co-invoice'||v==='co-reps'){$('coTitle').textContent=VT[v];if(v==='co-reps'&&window.ncRepsOpen)window.ncRepsOpen()}$('v-page').hidden=(v==='gl-exp-setup'||v==='gl-expenses'||v==='price-formula'||v==='stock-move'||v==='co-details'||v==='co-invoice'||v==='co-reps'||v==='dash'||v==='inv-journal'||v==='stock-mgr'||v==='inv-setup'||v==='s-cust-setup'||v==='s-quotes'||v==='s-cash-inv'||v==='s-invoice'||v==='s-credit'||v==='p-supplier-invoices'||v==='cb-acc-setup'||v==='cb-supplier-payments'||v==='cb-customer-receipts'||v==='s-statement'||v==='sec-users'||v==='noaccess'||String(v).indexOf('p-')===0);if(String(v).indexOf('p-')===0&&v!=='p-supplier-invoices'&&v!=='p-goods-returned'&&window.supplierPurchaseOpen)window.supplierPurchaseOpen(v);
+    $('v-dash').hidden=v!=='dash';$('v-invrep').hidden=v!=='inv-reports';$('v-ij').hidden=v!=='inv-journal';$('v-stm').hidden=v!=='stock-move';if(v!=='stock-move'&&window.stmClose)window.stmClose();$('v-cn').hidden=v!=='s-credit';$('v-gr').hidden=v!=='p-goods-returned';if(v==='s-credit'&&window.cnOpen)window.cnOpen();if(v==='p-goods-returned'&&window.grOpen)window.grOpen();$('v-sm').hidden=v!=='stock-mgr';$('v-inv').hidden=v!=='inv-setup';$('v-cust').hidden=v!=='s-cust-setup';$('v-quotes').hidden=v!=='s-quotes';$('v-cash').hidden=v!=='s-cash-inv';$('v-sinv').hidden=v!=='s-invoice';$('v-supinv').hidden=v!=='p-supplier-invoices';$('v-supay').hidden=v!=='cb-supplier-payments';$('v-crec').hidden=v!=='cb-customer-receipts';$('v-sstmt').hidden=v!=='p-supplier-statements';$('v-cstmt').hidden=v!=='s-statement';$('v-cbacc').hidden=v!=='cb-acc-setup';$('v-supplier').hidden=String(v).indexOf('p-')!==0||v==='p-supplier-invoices'||v==='p-supplier-statements'||v==='p-goods-returned';if($('ciModal'))$('ciModal').hidden=true;if($('siModal'))$('siModal').hidden=true;$('v-users').hidden=v!=='sec-users';$('v-clear').hidden=v!=='sec-clear';$('v-noaccess').hidden=v!=='noaccess';$('v-co').hidden=!(v==='co-details'||v==='co-invoice'||v==='co-reps');$('coDetails').hidden=v!=='co-details';$('coInvoice').hidden=v!=='co-invoice';$('coReps').hidden=v!=='co-reps';if(v==='co-details'||v==='co-invoice'||v==='co-reps'){$('coTitle').textContent=VT[v];if(v==='co-reps'&&window.ncRepsOpen)window.ncRepsOpen()}$('v-page').hidden=(v==='gl-exp-setup'||v==='gl-expenses'||v==='price-formula'||v==='stock-move'||v==='co-details'||v==='co-invoice'||v==='co-reps'||v==='dash'||v==='inv-journal'||v==='stock-mgr'||v==='inv-setup'||v==='s-cust-setup'||v==='s-quotes'||v==='s-cash-inv'||v==='s-invoice'||v==='s-credit'||v==='p-supplier-invoices'||v==='cb-acc-setup'||v==='cb-supplier-payments'||v==='cb-customer-receipts'||v==='s-statement'||v==='sec-users'||v==='sec-clear'||v==='noaccess'||String(v).indexOf('p-')===0);if(String(v).indexOf('p-')===0&&v!=='p-supplier-invoices'&&v!=='p-goods-returned'&&window.supplierPurchaseOpen)window.supplierPurchaseOpen(v);
     if(v==='dash'&&window.dashOpen)window.dashOpen();
     if(v==='inv-journal'&&window.ijOpen)window.ijOpen();
     if(v==='stock-move'&&window.stmOpen)window.stmOpen();
@@ -150,7 +151,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(v==='cb-customer-receipts'&&window.customerReceiptsOpen)window.customerReceiptsOpen();
     if(v==='p-supplier-statements'&&window.supplierStatementOpen)window.supplierStatementOpen();
     if(v==='s-statement'&&window.customerStatementOpen)window.customerStatementOpen();
-    if(v==='cb-acc-setup'&&window.cbAccOpen)window.cbAccOpen();if(v==='sec-users'&&window.ncUsersOpen)window.ncUsersOpen();
+    if(v==='cb-acc-setup'&&window.cbAccOpen)window.cbAccOpen();if(v==='sec-users'&&window.ncUsersOpen)window.ncUsersOpen();if(v==='sec-clear'&&window.ncClearOpen)window.ncClearOpen();
     if(v==='s-cust-setup'&&window.ncCustomersOpen)window.ncCustomersOpen();
     if(v==='p-supplier-setup'&&window.ncSuppliersOpen)window.ncSuppliersOpen();
     ['gl-exp-setup','gl-expenses','price-formula'].forEach(function(k){$('v-'+k).hidden=v!==k});
@@ -359,7 +360,7 @@ document.addEventListener('DOMContentLoaded',function(){
       var from=page*n,rows=list.slice(from,from+n);
       var all=rows.length>0&&rows.every(function(i){return sel[i.code]});
       $('iCount').innerHTML=`<b>${rows.length}</b> items displayed out of <b>${items.length}</b> items`;
-      $('it').innerHTML=`<thead><tr><th><input type='checkbox' id='iAllCb' aria-label='Select all on page' ${all?'checked':''}></th><th>Code</th><th>Name</th><th>Unit</th><th>SubGroup</th><th>Tax</th><th>Price</th><th>Cost</th>${FL.map(function(f){return `<th>${f[1]}</th>`}).join('')}</tr></thead><tbody>`+(rows.length?rows.map(function(i){return `<tr class='${sel[i.code]?'sel':''}' data-code='${esc(i.code)}'><td><input type='checkbox' data-sel='${esc(i.code)}' ${sel[i.code]?'checked':''} aria-label='Select ${esc(i.code)}'></td><td><button class='lk' data-edit='${esc(i.code)}'>${esc(i.code)}</button></td><td class='d'>${esc(i.desc)}</td><td class='r'>${esc(i.unit)}</td><td>${esc(i.sub)}</td><td>${esc(i.tax)}</td><td class='r'>${Number(i.price||0).toLocaleString('en-US')}</td><td class='r'>${Number(i.cost||0).toLocaleString('en-US')}</td>`+FL.map(function(f){return `<td><input type='checkbox' disabled ${i[f[0]]?'checked':''} aria-label='${f[1]}'></td>`}).join('')+'</tr>'}).join(''):`<tr><td class='empty' colspan='12'>No items match your search.</td></tr>`)+'</tbody>';
+      $('it').innerHTML=`<thead><tr><th><input type='checkbox' id='iAllCb' aria-label='Select all on page' ${all?'checked':''}></th><th>Code</th><th>Name</th><th>Unit</th><th>SubGroup</th><th>Tax</th><th>Price</th><th>Cost</th>${FL.map(function(f){return `<th>${f[1]}</th>`}).join('')}</tr></thead><tbody>`+(rows.length?rows.map(function(i){return `<tr class='${sel[i.code]?'sel':''}' data-code='${esc(i.code)}'><td><input type='checkbox' data-sel='${esc(i.code)}' ${sel[i.code]?'checked':''} aria-label='Select ${esc(i.code)}'></td><td><button class='lk' data-edit='${esc(i.code)}'>${esc(i.code)}</button></td><td class='d'>${esc(i.desc)}</td><td class='r'>${esc(i.unit)}</td><td>${esc(i.sub)}</td><td>${esc(i.tax)}</td><td class='r'>${Number(i.price||0).toLocaleString('en-US')}</td><td class='r'>${Number((+(i.cost||0))*(Number(i.unit)>0?Number(i.unit):1)).toLocaleString('en-US')}</td>`+FL.map(function(f){return `<td><input type='checkbox' disabled ${i[f[0]]?'checked':''} aria-label='${f[1]}'></td>`}).join('')+'</tr>'}).join(''):`<tr><td class='empty' colspan='12'>No items match your search.</td></tr>`)+'</tbody>';
       $('iRange').textContent=list.length?`${from+1}-${from+rows.length} of ${list.length}`:'0-0 of 0';
       $('iPrev').disabled=page===0;$('iNext').disabled=page>=pages-1;
     }
@@ -369,7 +370,7 @@ document.addEventListener('DOMContentLoaded',function(){
       $('iFt').textContent=it?'Edit item':'New item';
       $('fCode').value=it?it.code:'';$('fDesc').value=it?it.desc:'';
       $('fUnit').value=it?it.unit:'';$('fSub').value=it?it.sub:'Pharmaceutical';
-      $('fTax').value=it?it.tax:'VAT 0 %';$('fTrade').value=it&&it.trade!=null?it.trade:'';$('fWsale').value=it&&it.wsale!=null?it.wsale:'';$('fMin').value=it&&it.minP!=null?it.minP:'';$('fMax').value=it&&it.maxP!=null?it.maxP:'';$('fPrice').value=it&&it.price!=null?it.price:'';$('fCost').value=it&&it.cost!=null?it.cost:'';$('fAvg').value=it&&it.avgCost!=null?Math.round(window.ncAvgPack(it)*10000)/10000:'';$('fAvg').dataset.orig=$('fAvg').value;$('fAvg').dataset.unitAvg=it&&it.avgCost!=null?it.avgCost:0;
+      $('fTax').value=it?it.tax:'VAT 0 %';$('fTrade').value=it&&it.trade!=null?it.trade:'';$('fWsale').value=it&&it.wsale!=null?it.wsale:'';$('fMin').value=it&&it.minP!=null?it.minP:'';$('fMax').value=it&&it.maxP!=null?it.maxP:'';$('fPrice').value=it&&it.price!=null?it.price:'';$('fCost').value=it&&it.cost!=null?Math.round(window.ncLastPack(it)*10000)/10000:'';$('fAvg').value=it&&it.avgCost!=null?Math.round(window.ncAvgPack(it)*10000)/10000:'';$('fAvg').dataset.orig=$('fAvg').value;$('fAvg').dataset.unitAvg=it&&it.avgCost!=null?it.avgCost:0;
       FF.forEach(function(f){$('mFlags').querySelector('[data-f='+f[0]+']').checked=it?!!it[f[0]]:f[0]==='phy'});
       $('fErr').textContent='';applyLock(!!fromSM);$('iModal').hidden=false;$('fDesc').focus();
     }
@@ -426,7 +427,7 @@ document.addEventListener('DOMContentLoaded',function(){
       else if(!(unit>0))err='Unit must be a number greater than 0.';
       else if(items.some(function(i){return i.code.toLowerCase()===code.toLowerCase()&&i.code!==editing}))err='That code already exists.';
       if(err){$('fErr').textContent=err;return}
-      var o={code:code,desc:desc,unit:unit,sub:$('fSub').value,tax:$('fTax').value,price:+$('fPrice').value||0,cost:+$('fCost').value||0,avgCost:avgFromForm(unit),trade:+$('fTrade').value||0,wsale:+$('fWsale').value||0,minP:+$('fMin').value||0,maxP:+$('fMax').value||0};
+      var o={code:code,desc:desc,unit:unit,sub:$('fSub').value,tax:$('fTax').value,price:+$('fPrice').value||0,cost:(+$('fCost').value||0)/(unit>0?unit:1),avgCost:avgFromForm(unit),trade:+$('fTrade').value||0,wsale:+$('fWsale').value||0,minP:+$('fMin').value||0,maxP:+$('fMax').value||0};
       FF.forEach(function(f){o[f[0]]=$('mFlags').querySelector('[data-f='+f[0]+']').checked?1:0});
       o.blk=editing?((items.filter(function(i){return i.code===editing})[0]||{}).blk||0):0;
       if(editing){var ix=items.findIndex(function(i){return i.code===editing});items[ix]=o;if(editing!==code)delete sel[editing]}
@@ -450,7 +451,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function render(){
       var f=window.ncPriceFormula(),q=($p('pfSearch').value||'').trim().toLowerCase();
       var rows=items().filter(function(i){return i&&(i.code||i.id)&&!i.blk&&(+i.cost>0||+i.avgCost>0)&&(!q||(String(i.code)+' '+String(i.desc||'')).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return String(a.code).localeCompare(String(b.code))});
-      $p('pfBody').innerHTML=rows.map(function(i){var base=f.basis==='last'?(+i.cost||0):(+i.avgCost||+i.cost||0);return '<tr><td>'+esc(i.code)+'</td><td>'+esc(i.desc||'')+'</td><td class="r">'+money(i.cost)+'</td><td class="r">'+money(i.avgCost)+'</td><td class="r">'+money(base)+'</td><td class="r">'+money(i.minP)+'</td><td class="r">'+money(i.wsale)+'</td><td class="r">'+money(i.maxP)+'</td></tr>'}).join('')||"<tr><td colspan='8'>No items to show.</td></tr>";
+      $p('pfBody').innerHTML=rows.map(function(i){var base=(f.basis==='last'?(+i.cost||0):(+i.avgCost||+i.cost||0))*window.ncPackSize(i);return '<tr><td>'+esc(i.code)+'</td><td>'+esc(i.desc||'')+'</td><td class="r">'+money(window.ncLastPack(i))+'</td><td class="r">'+money(window.ncAvgPack(i))+'</td><td class="r">'+money(base)+'</td><td class="r">'+money(i.minP)+'</td><td class="r">'+money(i.wsale)+'</td><td class="r">'+money(i.maxP)+'</td></tr>'}).join('')||"<tr><td colspan='8'>No items to show.</td></tr>";
       $p('pfCount').textContent=rows.length+(rows.length===1?' item':' items')+' with a cost';
     }
     $p('pfSearch').oninput=render;
@@ -783,7 +784,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function stockEntries(kind,no,items){
       var c=CFG[kind];
       return items.map(function(l){
-        var cost=window.ncUnitCost(l.code),q=num(l.qty);l.ucost=cost;
+        var cost=window.ncUnitCost(l.code),q=num(l.qty)*window.ncPcsPer(l.code,l.pw);l.ucost=cost;
         return {date:today(),code:l.code,name:l.name,desc:c.desc,ref:no,io:c.io,qty:q,ucost:cost,total:+(q*cost).toFixed(2),user:user(),pw:l.pw||'W',price:num(l.price),batch:l.batch,expiry:l.expiry};
       });
     }
@@ -1387,7 +1388,7 @@ document.addEventListener('DOMContentLoaded',function(){
         var rec=j.ref!=null&&j.ref!==''?(out?(m.cs[j.ref]||m.gr[j.ref]):(m.sp[j.ref]||m.cr[j.ref])):null;
         var line=rec?lineFor(rec,code,rec.items?'items':'lines'):null;
         var price=j.price!=null&&j.price!==''?Number(j.price):(line?Number(line.price)||0:Number(j.ucost)||0);
-        var total=!out&&j.total!=null&&j.total!==''?Number(j.total):price*q;
+        var total=!out&&j.total!=null&&j.total!==''?Number(j.total):(((j.price!=null&&j.price!=='')||line)?price*q/((j.pw!=='P'&&pk)?pk:1):price*q);
         bal+=out?-q:q;
         var party=rec?(rec.acctName||rec.name||rec.party||''):'';
         rows.push({date:o.date,doc:j.ref||j.no||'',docName:DOC[j.desc]||j.desc||'',
@@ -1397,9 +1398,10 @@ document.addEventListener('DOMContentLoaded',function(){
       return rows;
     }
     /* the cells of one movement, as text */
+    function QTX(r,v){return window.ncPcsTextK(r.pk,v)}
     function vals(r){
-      if(r.open)return ['',DMY(r.date),r.doc,r.docName,r.area,'','',UN(r.bal),AMT(r.price),AMT(r.total),r.user];
-      return ['',DMY(r.date),r.doc,r.docName,r.area,UN(r.qin),UN(r.qout),UN(r.bal),AMT(r.price),AMT(r.total),r.user];
+      if(r.open)return ['',DMY(r.date),r.doc,r.docName,r.area,'','',QTX(r,r.bal),AMT(r.price),AMT(r.total),r.user];
+      return ['',DMY(r.date),r.doc,r.docName,r.area,QTX(r,r.qin),QTX(r,r.qout),QTX(r,r.bal),AMT(r.price),AMT(r.total),r.user];
     }
     function visible(){
       if(!st.code)return [];
@@ -1580,7 +1582,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!it)return false;
     nplStyle();
     if(nplClose)nplClose();
-    var val=function(k){var raw=it[k];return raw==null||raw===''||!isFinite(+raw)?0:+raw};
+    var pk=window.ncPackSize(it),perPack=o.per==='pack'||(o.per!=='piece'&&String(o.pw==null?'W':o.pw)!=='P');var rawOf=function(key){var raw=it[key];return raw==null||raw===''||!isFinite(+raw)?0:+raw};var val=function(key){var v=rawOf(key);if(key==='avgCost'||key==='cost')v=perPack?v*pk:v;else v=perPack?v:v/pk;return window.ncRound4(v)};
     var rows=NPL_ROWS.map(function(r){return "<label class='npl-row'><span class='npl-l'>"+r[1]+"</span><input class='npl-box' readonly value='"+nplE(String(val(r[0])))+"'><input type='radio' name='npl' value='"+r[0]+"'"+(r[0]===o.defaultKey?' checked':'')+"></label>"}).join('');
     var back=document.createElement('div');back.id='nplBack';back.className='npl-back';
     back.innerHTML="<div class='npl-dlg' role='dialog' aria-label='Item Price List'><div class='npl-h'>Item Price List</div><div class='npl-body'>"+
@@ -1647,7 +1649,7 @@ document.addEventListener('DOMContentLoaded',function(){
   window.ncApplyCosts=function(it,c){
     var f=window.ncPriceFormula(),r4=function(n){return Math.round(n*10000)/10000},r2=function(n){return Math.round(n*100)/100};
     if(c){if(c.last!=null)it.cost=r4(c.last);if(c.avg!=null)it.avgCost=r4(c.avg)}
-    var base=f.basis==='last'?(+it.cost||0):(+it.avgCost||+it.cost||0);
+    var base=(f.basis==='last'?(+it.cost||0):(+it.avgCost||+it.cost||0))*window.ncPackSize(it);
     if(!(base>0))return false;
     it.minP=r2(base*f.minX);it.wsale=r2(base*f.wsX);it.maxP=r2(base*f.maxX);
     return true;
@@ -1671,9 +1673,9 @@ document.addEventListener('DOMContentLoaded',function(){
   window.ncItemTable=function(rows,attr){
     var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
     var D=function(v){return v==null||v===''?'\u2014':E(v)};
-    var Q=function(v){var n=Number(v)||0;return '<span class="'+(n<10?'qty-low':'qty-ok')+'">'+n.toLocaleString('en-US',{maximumFractionDigits:2})+'</span>'};
+    var Q=function(v,k){var n=Number(v)||0;return '<span class="'+(n<10?'qty-low':'qty-ok')+'">'+window.ncPcsTextK(k,n)+'</span>'};
     var N=function(v){return v==null||v===''?'\u2014':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-    return '<table class="itbl"><thead><tr><th>ItemCode</th><th>ItemName</th><th class="r">PKz</th><th class="r">Stock</th><th class="r">Min(P)</th><th class="r">Min</th><th class="r">WSale</th></tr></thead><tbody>'+rows.map(function(r,k){return '<tr role="option" '+attr+'="'+E(r.code)+'"'+(k===0?' class="act"':'')+'><td>'+E(r.code)+'</td><td>'+E(r.name)+'</td><td class="r">'+D(r.pkz)+'</td><td class="r">'+Q(r.stock)+'</td><td class="r">'+N(r.minP)+'</td><td class="r">'+N(r.min)+'</td><td class="r">'+N(r.wsale)+'</td></tr>'}).join('')+'</tbody></table>';
+    return '<table class="itbl"><thead><tr><th>ItemCode</th><th>ItemName</th><th class="r">PKz</th><th class="r">Stock</th><th class="r">Min(P)</th><th class="r">Min</th><th class="r">WSale</th></tr></thead><tbody>'+rows.map(function(r,k){return '<tr role="option" '+attr+'="'+E(r.code)+'"'+(k===0?' class="act"':'')+'><td>'+E(r.code)+'</td><td>'+E(r.name)+'</td><td class="r">'+D(r.pkz)+'</td><td class="r">'+Q(r.stock,Number(r.pkz))+'</td><td class="r">'+N(r.minP)+'</td><td class="r">'+N(r.min)+'</td><td class="r">'+N(r.wsale)+'</td></tr>'}).join('')+'</tbody></table>';
   };
   /* ---------- Stock ledger: batches, expiry and first-in, first-out ----------
      Stock on hand is the sum of posted journals (see ncStockQty). A supplier receipt writes IN journals that carry a batch and an expiry month.
@@ -1741,32 +1743,38 @@ document.addEventListener('DOMContentLoaded',function(){
   })();
   /* Plans invoice lines against the stock on hand. need = qty + bonus, because bonus goods leave the shelf too. */
   window.ncPlanIssue=function(lines){
-    var need=lines.map(function(l){return (+l.qty||0)+(+l.bonus||0)});
+    /* Lines are entered in their own unit (W = packs, P = pieces). The stock ledger works in pieces, so needs go in pieces and the parts come back in the line's unit, with the pieces kept as pcs. */
+    var f=lines.map(function(l){return window.ncPcsPer(l.code,l.pw)});
+    var need=lines.map(function(l,i){return ((+l.qty||0)+(+l.bonus||0))*f[i]});
     var res=window.ncLedger.allocate(lines.map(function(l,i){return {code:l.code,need:need[i]}}));
     var short=[];
-    res.forEach(function(r,i){if(r.short>0)short.push({name:lines[i].name||lines[i].code,need:need[i],short:r.short})});
-    return {parts:res.map(function(r){return r.parts}),shorts:res.map(function(r){return r.short}),short:short};
+    res.forEach(function(r,i){if(r.short>0)short.push({name:lines[i].name||lines[i].code,pw:lines[i].pw||'W',need:window.ncRound4(need[i]/f[i]),short:window.ncRound4(r.short/f[i])})});
+    return {
+      parts:res.map(function(r,i){return r.parts.map(function(p){return {batch:p.batch,expiry:p.expiry,qty:window.ncRound4(p.qty/f[i]),pcs:p.qty}})}),
+      shorts:res.map(function(r,i){return window.ncRound4(r.short/f[i])}),
+      short:short
+    };
   };
   /* Quotation to invoice: each line takes what the stock can give (oldest batch first). The quoted quantity is kept as req. */
   window.ncQuoteLines=function(items){
     var left={};
     return items.map(function(l){
-      var req=+l.qty||0;
+      var req=+l.qty||0,f=window.ncPcsPer(l.code,l.pw);
       if(!Object.prototype.hasOwnProperty.call(left,l.code))left[l.code]=window.ncLedger.available(l.code);
-      var take=Math.max(0,Math.min(req,left[l.code]));
-      left[l.code]-=take;
+      var take=window.ncRound4(Math.max(0,Math.min(req,left[l.code]/f)));
+      left[l.code]=Math.max(0,window.ncRound4(left[l.code]-take*f));
       return Object.assign({},l,{req:req,qty:take});
     });
   };
-  /* Per line: stock left for it after the lines above it, and what is still pending against the quoted quantity. */
+  /* Per line: stock left for it, in the line's own unit, after the lines above it, and what is still pending against the quoted quantity. The running stock is kept in pieces. */
   window.ncLineStock=function(lines){
     var left={};
     return lines.map(function(l){
-      var qty=+l.qty||0,req=l.req!=null?+l.req:qty,need=qty+(+l.bonus||0);
+      var qty=+l.qty||0,req=l.req!=null?+l.req:qty,f=window.ncPcsPer(l.code,l.pw),need=qty+(+l.bonus||0);
       if(!Object.prototype.hasOwnProperty.call(left,l.code))left[l.code]=window.ncLedger.available(l.code);
-      var avail=left[l.code];
-      left[l.code]=Math.max(0,avail-need);
-      return {avail:avail,req:req,pend:Math.max(0,req-qty,need-avail)};
+      var avail=left[l.code]/f;
+      left[l.code]=Math.max(0,window.ncRound4(left[l.code]-need*f));
+      return {avail:window.ncRound4(avail),req:req,pend:Math.max(0,req-qty,need-avail)};
     });
   };
   /* Qty, Avail and Pending cells of an invoice line. A posted line shows no live stock; its pending is what was left open when it posted. */
@@ -1780,9 +1788,29 @@ document.addEventListener('DOMContentLoaded',function(){
     var paid=+line.qty||0;
     return parts.map(function(p){var t=Math.min(p.qty,Math.max(0,paid));paid-=t;return Object.assign({},line,{qty:t,bonus:p.qty-t,batch:p.batch,expiry:p.expiry})});
   };
+  /* Stock is kept in pieces. A W quantity counts packs of the item's pack size; a P quantity counts pieces. */
+  window.ncRound4=function(n){return Math.round((+n||0)*10000)/10000};
+  window.ncPackOf=function(code){
+    var items=[];try{items=JSON.parse(localStorage.getItem('nc_inventory_items'))||[]}catch(e){}
+    var it=items.filter(function(x){return x&&(x.code||x.id)===code})[0];
+    return window.ncPackSize(it);
+  };
+  window.ncPcsPer=function(code,pw){return String(pw==null?'W':pw)==='P'?1:window.ncPackOf(code)};
+  /* Pieces shown as packs and loose pieces: 1955 pieces of a 20-piece pack read "97 W 15 P". A pack size of 1 shows plain pieces. */
+  window.ncPcsTextK=function(k,n){
+    var v=window.ncRound4(n),neg=v<0,a=Math.abs(v),pk=+k>1?+k:0;
+    var s=function(x){return x.toLocaleString('en-US',{maximumFractionDigits:4})};
+    if(!pk)return (neg?'-':'')+s(a);
+    var w=Math.floor(a/pk),p=window.ncRound4(a-w*pk),out=[];
+    if(w)out.push(s(w)+' W');
+    if(p)out.push(s(p)+' P');
+    return (neg?'-':'')+(out.join(' ')||'0 W');
+  };
+  window.ncPcsText=function(code,n){return window.ncPcsTextK(window.ncPackOf(code),n)};
   /* Average cost is stored per unit (stock, sales cost and minimum prices all work per unit) and shown per pack: unit cost x pack size. */
   window.ncPackSize=function(it){var n=Number(it&&it.unit);return n>0?n:1};
   window.ncAvgPack=function(it){return (+((it&&it.avgCost)||0))*window.ncPackSize(it)};
+  window.ncLastPack=function(it){return (+((it&&it.cost)||0))*window.ncPackSize(it)};
   window.ncUnitCost=function(code){
     var items=[];try{items=JSON.parse(localStorage.getItem('nc_inventory_items'))||[]}catch(e){}
     var it=items.filter(function(x){return (x.code||x.id)===code})[0];
@@ -1791,11 +1819,11 @@ document.addEventListener('DOMContentLoaded',function(){
   /* Takes the stock for a cash or sales invoice. Returns an error message, or '' once the stock is taken; r.items then holds one line per batch. */
   window.ncIssueStock=function(r,desc){
     var plan=window.ncPlanIssue(r.items);
-    if(plan.short.length)return 'Not enough stock: '+plan.short.map(function(s){return s.name+' needs '+s.need+', short by '+s.short}).join('; ')+'.';
+    if(plan.short.length)return 'Not enough stock: '+plan.short.map(function(s){return s.name+' needs '+s.need+' '+s.pw+', short by '+s.short+' '+s.pw}).join('; ')+'.';
     var entries=[],split=[];
     r.items.forEach(function(l,i){
       var cost=window.ncUnitCost(l.code);l.ucost=cost;
-      plan.parts[i].forEach(function(p){entries.push({date:window.ncLedger.today(),code:l.code,name:l.name,desc:desc,ref:r.no,io:'OUT',qty:p.qty,ucost:cost,total:+(p.qty*cost).toFixed(2),user:r.doneBy||'',pw:l.pw||'W',price:+l.price||0,batch:p.batch,expiry:p.expiry})});
+      plan.parts[i].forEach(function(p){entries.push({date:window.ncLedger.today(),code:l.code,name:l.name,desc:desc,ref:r.no,io:'OUT',qty:p.pcs,ucost:cost,total:+(p.pcs*cost).toFixed(2),user:r.doneBy||'',pw:l.pw||'W',price:+l.price||0,batch:p.batch,expiry:p.expiry})});
       /* Pending quantity stays on the line: each batch piece records its own quantity, and the last piece carries what was left open. */
       var pendTot=Math.max(0,(l.req!=null?+l.req:(+l.qty||0))-(+l.qty||0)),pieces=window.ncSplitLine(l,plan.parts[i]);
       if(!pieces.length&&pendTot>0)pieces=[Object.assign({},l,{qty:0,bonus:0,batch:'',expiry:''})];
@@ -2686,7 +2714,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       var slice=list.slice(page*n,page*n+n);
       var head="<thead><tr><th>SubGroup</th><th>ItemCode</th><th>Item Name</th><th class='r'>PkSz</th><th class='r'>Trade</th><th class='r'>Retail</th><th class='r'>WsalePrc</th><th class='r'>LastCost</th><th class='r'>AvgCostPerPack</th><th class='r'>MinPrice</th><th class='r'>MaxPrice</th><th>VAT</th><th class='c'>Incl</th><th class='c'>Actions</th></tr></thead>";
       var body=slice.map(function(i){
-        var cost=i.cost;
+        var cost=window.ncLastPack(i);
         return "<tr><td>"+esc(i.sub)+"</td><td>"+esc(i.code)+"</td><td class='nm'>"+esc(i.desc)+"</td><td class='r'>"+esc(i.unit)+"</td>"+
           "<td class='r'>"+money(i.trade)+"</td><td class='r'>"+money(i.price)+"</td><td class='r'>"+money(i.wsale)+"</td><td class='r'>"+money(cost)+"</td><td class='r'>"+money(window.ncAvgPack(i))+"</td><td class='r'>"+money(i.minP)+"</td><td class='r'>"+money(i.maxP)+"</td><td>"+esc(i.tax)+"</td>"+
           "<td class='c'><input type='checkbox' class='smInc' data-code='"+esc(i.code)+"'"+(i.inc?' checked':'')+" aria-label='Include "+esc(i.desc)+"'></td>"+
@@ -2716,7 +2744,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
     $m('smFilter').onclick=function(){$m('smFilt').hidden=!$m('smFilt').hidden};
     $m('smExcel').onclick=function(){
       var head=['SubGroup','ItemCode','Item Name','PkSz','Trade','Retail','WsalePrc','LastCost','AvgCostPerPack','MinPrice','MaxPrice','VAT','Incl'];
-      var lines=[head].concat(view().map(function(i){return [i.sub,i.code,i.desc,i.unit,n2(i.trade),n2(i.price),n2(i.wsale),n2(i.cost),n2(window.ncAvgPack(i)),n2(i.minP),n2(i.maxP),i.tax,i.inc?'Yes':'No']}));
+      var lines=[head].concat(view().map(function(i){return [i.sub,i.code,i.desc,i.unit,n2(i.trade),n2(i.price),n2(i.wsale),n2(window.ncLastPack(i)),n2(window.ncAvgPack(i)),n2(i.minP),n2(i.maxP),i.tax,i.inc?'Yes':'No']}));
       var csv=lines.map(function(l){return l.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='stock-manager.csv';
       document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0);
@@ -2916,10 +2944,10 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       var body=list.map(function(r){
         return "<tr data-no='"+esc(r.no)+"'"+(sel===r.no?" class='sel'":'')+"><td><input type='checkbox' class='ijpick' data-no='"+esc(r.no)+"'"+(picked[r.no]?' checked':'')+" aria-label='Select journal "+esc(r.no)+"'></td>"+
           "<td>"+dm(r.date)+"</td><td>"+esc(r.no)+"</td><td>"+esc(r.code)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.desc)+"</td><td>"+esc(r.batch||'—')+"</td><td>"+esc(window.ncLedger.showExpiry(r.expiry)||'—')+"</td><td>"+esc(r.io)+"</td>"+
-          "<td class='r'>"+Number(r.qty).toLocaleString('en-US')+"</td><td>"+esc(r.pw)+"</td><td class='r'>"+money(r.total)+"</td><td>"+esc(r.user)+"</td>"+
+          "<td class='r'>"+esc(r.pw==='P'?Number(r.qty).toLocaleString('en-US'):window.ncPcsTextK(window.ncPackOf(r.code),r.qty))+"</td><td>"+esc(r.pw)+"</td><td class='r'>"+money(r.total)+"</td><td>"+esc(r.user)+"</td>"+
           "<td><span class='bch"+(r.batched?'':' off')+"' title='"+(r.batched?'Posted':'Not posted')+"'></span></td><td>"+esc(r.branch)+"</td></tr>";
       }).join('');
-      var emptyTxt=rows.some(function(r){return !isDoc(r)})?'No journals match the current search or dates.':'No journals yet. Click New to add one.';
+      var emptyTxt=rows.some(function(r){return !isDoc(r)})?'No journals match the current search or dates.':'No records to display';
       $j('ij').innerHTML=head+"<tbody>"+(body||"<tr><td colspan='15' class='empty'>"+emptyTxt+"</td></tr>")+"</tbody>";
       $j('ijCount').textContent=list.length+(list.length===1?' journal':' journals');
       var all=$j('ijAll');if(all)all.checked=list.length>0&&list.every(function(r){return picked[r.no]});
@@ -3013,7 +3041,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
     function isOut(){return $j('ijAdj').value==='EXPIRED'}
     function avgOf(it){return it?Number(it.avgCost||it.cost||0):0}
     function bkey(b){return (b.batch||'')+'|'+(b.expiry||'')}
-    function calcTotal(){$j('ijTotal').value=money((Number($j('ijQty').value)||0)*curCost)}
+    function calcTotal(){$j('ijTotal').value=money((Number($j('ijQty').value)||0)*curCost*window.ncPcsPer($j('ijItem').value,$j('ijPW').value))}
     /* The batches of the item that still hold stock. Expired batches stay in the list, because an expired batch is what gets removed. */
     function fillBatches(prefKey){
       var code=$j('ijItem').value,day=window.ncLedger.today();
@@ -3095,7 +3123,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       else if(out){
         var b=batchOpts[Number($j('ijBatchSel').value)];
         if(!b)err='Choose the batch to remove. Expired batches are listed too.';
-        else if(qty>b.qty)err='Only '+b.qty+' left in batch '+(b.batch||'(no batch)')+'.';
+        else if(qty*window.ncPcsPer(code,$j('ijPW').value)>b.qty)err='Only '+window.ncPcsText(code,b.qty)+' left in batch '+(b.batch||'(no batch)')+'.';
         else{batch=b.batch||'';expiry=b.expiry||''}
       }else{
         batch=$j('ijBatchIn').value.trim();
@@ -3106,9 +3134,10 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       }
       if(err){$j('ijFormErr').textContent=err;return}
       var unit=out?avgOf(it):Math.round(curCost*10000)/10000;
+      var pcs=window.ncRound4(qty*window.ncPcsPer(code,$j('ijPW').value));
       var note=$j('ijDesc').value.trim();
       var rec={no:editing||nextNo(),date:date,code:code,name:it?it.desc:'',desc:(out?'EXPIRED REMOVAL':'EXCESS RECEIPT')+(note?' - '+note:''),ref:$j('ijRef').value.trim(),
-        io:out?'OUT':'IN',adj:out?'EXPIRED':'EXCESS',batch:batch,expiry:expiry,qty:qty,pw:$j('ijPW').value,ucost:unit,total:Math.round(qty*unit*100)/100,
+        io:out?'OUT':'IN',adj:out?'EXPIRED':'EXCESS',batch:batch,expiry:expiry,qty:pcs,pw:$j('ijPW').value,ucost:unit,total:Math.round(pcs*unit*100)/100,
         user:old?old.user:userName(),batched:old?old.batched:0,branch:'MAIN'};
       if(old)rows[rows.indexOf(old)]=rec;else rows.push(rec);
       save();sel=rec.no;picked={};picked[rec.no]=1;closeForm();render();
@@ -3375,7 +3404,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       var l=view(),n=+$s('vRows').value,pages=Math.max(1,Math.ceil(l.length/n));if(page>=pages)page=pages-1;
       var from=page*n,rows=l.slice(from,from+n),all=rows.length>0&&rows.every(function(r){return sel[r.no]});
       $s('vCount').innerHTML='<b>'+rows.length+'</b> invoices displayed out of <b>'+list.length+'</b> invoices';
-      $s('vt').innerHTML="<thead><tr><th><input type='checkbox' id='vAllCb' aria-label='Select all on page' "+(all?'checked':'')+'></th>'+HEAD.map(function(h,i){return "<th class='"+(i===2||i===6||i===7?'r':'')+"'>"+h+'</th>'}).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(function(r){return "<tr class='"+(sel[r.no]?'sel':'')+"' data-code='"+esc(r.no)+"'><td><input type='checkbox' data-sel='"+esc(r.no)+"' "+(sel[r.no]?'checked':'')+" aria-label='Select "+esc(r.no)+"'></td><td><button class='lk' data-edit='"+esc(r.no)+"'>"+esc(r.no)+'</button></td><td>'+dm(r.date)+"</td><td class='r'>"+fm(r.amount)+'</td><td>'+esc(r.acct)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.cur)+"</td><td class='r'>"+(r.items||0)+"</td><td class='r'>"+(r.printed||0)+"</td><td><span class='bch"+(r.bch?'':' off')+"' title='"+(r.bch?'Batched':'Not batched')+"'></span></td><td>"+esc(r.branch)+'</td><td>'+esc(r.doneBy)+'</td></tr>'}).join(''):"<tr><td class='empty' colspan='12'>No supplier invoices to display.</td></tr>")+'</tbody>';
+      $s('vt').innerHTML="<thead><tr><th><input type='checkbox' id='vAllCb' aria-label='Select all on page' "+(all?'checked':'')+'></th>'+HEAD.map(function(h,i){return "<th class='"+(i===2||i===6||i===7?'r':'')+"'>"+h+'</th>'}).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(function(r){return "<tr class='"+(sel[r.no]?'sel':'')+"' data-code='"+esc(r.no)+"'><td><input type='checkbox' data-sel='"+esc(r.no)+"' "+(sel[r.no]?'checked':'')+" aria-label='Select "+esc(r.no)+"'></td><td><button class='lk' data-edit='"+esc(r.no)+"'>"+esc(r.no)+'</button></td><td>'+dm(r.date)+"</td><td class='r'>"+fm(r.amount)+'</td><td>'+esc(r.acct)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.cur)+"</td><td class='r'>"+(r.items||0)+"</td><td class='r'>"+(r.printed||0)+"</td><td><span class='bch"+(r.bch?'':' off')+"' title='"+(r.bch?'Batched':'Not batched')+"'></span></td><td>"+esc(r.branch)+'</td><td>'+esc(r.doneBy)+'</td></tr>'}).join(''):"<tr><td class='empty' colspan='12'>No records to display</td></tr>")+'</tbody>';
       $s('vRange').textContent=l.length?(from+1)+'-'+(from+rows.length)+' of '+l.length:'0-0 of 0';
       $s('vPrev').disabled=page===0;$s('vNext').disabled=page>=pages-1;
     }
@@ -3515,7 +3544,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       if(e.key!=='Insert')return;
       e.preventDefault();
       if(!curItem){$s('vErr').textContent='Choose an item from the list first.';return}
-      window.ncPriceList({code:curItem.code,pw:pwState,defaultKey:'cost'},function(v){$s('vItemPrice').value=ncFmt2(v);entryCalc()});
+      window.ncPriceList({code:curItem.code,pw:pwState,per:'pack',defaultKey:'cost'},function(v){$s('vItemPrice').value=ncFmt2(v);entryCalc()});
     });
     $s('vItemVat').oninput=entryCalc;
     $s('vItemDisc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$s('vAddItem').click()}});
@@ -3626,7 +3655,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
         recvs.push({code:l.code,qty:recv,unit:unit});
         bs.forEach(function(b,i){
           var t=i===bs.length-1?+(cost-spent).toFixed(2):+((+b.qty||0)*unit).toFixed(2);spent+=t;
-          entries.push({date:day,code:l.code,name:l.name,desc:'PURCHASE',ref:rec.no,io:'IN',qty:+b.qty||0,pw:l.pw||'W',price:+l.price||0,ucost:+unit.toFixed(4),total:t,user:rec.doneBy,batch:b.batch,expiry:b.expiry});
+          entries.push({date:day,code:l.code,name:l.name,desc:'PURCHASE',ref:rec.no,io:'IN',qty:+b.qty||0,pw:'W',price:+l.price||0,ucost:+unit.toFixed(4),total:t,user:rec.doneBy,batch:b.batch,expiry:b.expiry});
         });
       });
       /* Average and last cost are worked out from the stock on hand before this receipt is added. */
@@ -4688,6 +4717,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
   }
   function umsg(id,text){$(id).textContent=text||''}
   /* Delete buttons need a second click: the first click arms the button for four seconds. */
+  function takeOpenView(){var v=sessionStorage.getItem('nc_open_view');sessionStorage.removeItem('nc_open_view');return v}
   function armed(btn,label){
     if(btn.dataset.armed==='1'){btn.dataset.armed='';btn.textContent=label;return true}
     btn.dataset.armed='1';btn.textContent='Click again to confirm';

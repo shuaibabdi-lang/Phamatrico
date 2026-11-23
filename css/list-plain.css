@@ -1,0 +1,22 @@
+/* css/list-plain.css: plain look for the document list screens (Supplier Invoice, Cash Invoice, Sales Invoice, Inventory Journal).
+   Applies only while body.plain-list is set by show(). The sidebar and company header stay as they are. */
+body.plain-list{
+  --bg:#ebecee;--surface:#ffffff;--ink:#1b2340;--muted:#5d6584;--line:#d6d9de;
+  --glass:#ffffff;--glass-2:#f3f4f6;--glass-line:#d6d9de;--glass-shadow:none;
+  background:#ebecee!important;background-attachment:scroll;color:var(--ink);
+}
+body.plain-list #home{background:#ebecee;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.plain-list .content section.box,
+body.plain-list .qpanel{
+  background:#ffffff!important;border:1px solid #d6d9de!important;border-radius:4px!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);
+}
+body.plain-list .tw,
+body.plain-list .qtablewrap{border-radius:0!important;border-color:#d6d9de!important}
+/* the count line is not shown on these screens */
+body.plain-list #vCount,
+body.plain-list #ijCount{display:none}
+/* the page footer shows only once there are records, so later pages can still be reached */
+body.plain-list #v-supinv section:has(#vt td:only-child) .pg{display:none}
+body.plain-list #v-cash:has(#ciRows td:only-child) .qfoot,
+body.plain-list #v-sinv:has(#siRows td:only-child) .qfoot{display:none}

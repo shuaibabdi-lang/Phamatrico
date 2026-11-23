@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/list-plain.css">
 </head>
 <body>
 <main>
@@ -651,6 +652,18 @@
   <div class='us-actions'><button type='button' class='us-btn' id='usRoleAdd'>Create role</button><span id='usRoleMsg' class='us-msg'></span></div>
 </section>
 </div>
+<div class='content' id='v-clear' hidden>
+<h2 class='pt'>Clear Posted Records</h2>
+<section class='box pad'>
+  <h3 class='us-sub'>Start fresh</h3>
+  <p class='us-help'>Removes every posted document and every posted inventory journal line. Drafts, items, suppliers, customers, company details and users are kept. Balances and stock on hand are worked out from what remains. A backup file downloads before anything is removed, and this cannot be undone in the app. You confirm with your own password.</p>
+  <table class='us-table'>
+    <thead><tr><th>Posted records</th><th>Count</th></tr></thead>
+    <tbody id='clrBody'></tbody>
+  </table>
+  <div class='us-actions'><button type='button' class='us-btn-p' id='clrBtn'>Clear posted records</button><span id='clrMsg' class='us-msg'></span></div>
+</section>
+</div>
 <div class='content' id='v-noaccess' hidden>
   <h2 class='pt'>No screens assigned</h2>
   <p class='us-help'>Your role does not give you access to any screen yet. Ask an administrator to update your role or re-enable your account.</p>
@@ -791,7 +804,7 @@
 <p class='pf-note' id='pfNote' role='status'></p>
 </section>
 <section class='box pad'>
-<table><thead><tr><th>ItemCode</th><th>ItemName</th><th class='r'>Last cost</th><th class='r'>Avg cost (per unit)</th><th class='r'>Cost basis</th><th class='r'>Min price</th><th class='r'>Wsale price</th><th class='r'>Max price</th></tr></thead><tbody id='pfBody'></tbody></table>
+<table><thead><tr><th>ItemCode</th><th>ItemName</th><th class='r'>Last cost (per pack)</th><th class='r'>Avg cost (per pack)</th><th class='r'>Cost basis</th><th class='r'>Min price</th><th class='r'>Wsale price</th><th class='r'>Max price</th></tr></thead><tbody id='pfBody'></tbody></table>
 </section>
 </div>
 <div class='content' id='v-invrep' hidden>
@@ -816,7 +829,7 @@
 <label class='w2'>Name<input id='fDesc' autocomplete='off'></label>
 <label>Code (auto-generated)<input id='fCode' readonly placeholder='Type a name first'></label><label>Unit<input id='fUnit' type='number' min='1' step='any'></label>
 <label>SubGroup<select id='fSub'><option>Pharmaceutical</option><option>Non-pharm</option></select></label>
-<label>Selling price (KSh)<input id='fPrice' type='number' min='0' step='any'></label><div class='mstack'><label>Last cost (KSh)<input id='fCost' type='number' min='0' step='any'></label><label>Average cost per pack (KSh)<input id='fAvg' type='number' min='0' step='any'></label></div>
+<label>Selling price (KSh)<input id='fPrice' type='number' min='0' step='any'></label><div class='mstack'><label>Last cost per pack (KSh)<input id='fCost' type='number' min='0' step='any'></label><label>Average cost per pack (KSh)<input id='fAvg' type='number' min='0' step='any'></label></div>
 <label>Trade price (KSh)<input id='fTrade' type='number' min='0' step='any'></label><label>Wholesale price (KSh)<input id='fWsale' type='number' min='0' step='any'></label><label>Minimum price (KSh)<input id='fMin' type='number' min='0' step='any'></label><label>Maximum price (KSh)<input id='fMax' type='number' min='0' step='any'></label>
 <label>Tax<select id='fTax'><option>VAT 0 %</option><option>VAT 16 %</option><option>Exempt</option></select></label>
 </div>
@@ -1024,6 +1037,7 @@
   </div>
 </div>
 <script src="js/verify-statements.js"></script>
+<script src="js/clear-posted.js"></script>
 <div class='ask-back' id='askBack' hidden><div class='ask-box' role='dialog' aria-modal='true' aria-labelledby='askTitle'><h3 id='askTitle'></h3><p id='askText'></p><div class='ask-btns' id='askBtns'></div></div></div>
 </body>
 </html>
