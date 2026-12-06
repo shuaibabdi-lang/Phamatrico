@@ -15,7 +15,7 @@ export default async function SupplierInvoicePage({ params }: { params: Promise<
   if (!d) notFound();
   const lines = await db.select().from(L).where(eq(L.docId, id)).orderBy(asc(L.lineNo));
   return (
-    <SupplierInvoiceEditor
+    <SupplierInvoiceEditor key={`${d.id}-${d.status}`}
       doc={{
         id: d.id, no: d.no, status: d.status, createdByName: d.createdByName, postedByName: d.postedByName ?? "",
         date: d.date, supplierId: d.supplierId ?? "", supplierName: d.supplierName, payDue: d.payDue ?? "", supplierDate: d.supplierDate ?? "",

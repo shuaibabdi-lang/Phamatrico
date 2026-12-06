@@ -172,7 +172,18 @@ export async function invoiceChecks(ex: Executor, orgId: string, docId: string) 
   if (!lines.length) throw new AppError("Add at least one item.");
   let belowMin = false;
   if (doc.kind === "CASH_INV" || doc.kind === "SALES_INV") {
-    await customerCreditCheck(ex, orgId, doc.customerId!, doc.amount, termDays(doc.payTerm) > 0);
+    // A cash invoice paid in full at the counter adds nothing to the customer's balance, so credit control does not apply.
+    const paidNow = doc.kind === "CASH_INV" && doc.tendered != null && Math.round(Number(doc.tendered) * 100) >= Math.round(Number(doc.amount) * 100);
+    if (!paidNow) {
+      try {
+        await customerCreditCheck(ex, orgId, doc.customerId!, doc.amount, termDays(doc.payTerm) > 0);
+      } catch (e) {
+        if (doc.kind === "CASH_INV" && e instanceof AppError) {
+          throw new AppError(`${e.message} If the customer is paying now, enter the amount tendered under More Invoice Header Details.`);
+        }
+        throw e;
+      }
+    }
     const items = await ex.select().from(schema.items).where(and(eq(schema.items.orgId, orgId), inArray(schema.items.id, lines.map((l) => l.itemId))));
     const byId = new Map(items.map((i) => [i.id, i]));
     belowMin = lines.some((l) => isBelowMin(l, { minPrice: byId.get(l.itemId)?.minPrice ?? 0, packSize: byId.get(l.itemId)?.packSize ?? 1 }));

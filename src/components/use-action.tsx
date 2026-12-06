@@ -1,11 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { ActionResult } from "@/lib/errors";
 import { useDialogs, type Credentials } from "./dialogs";
 
 export type Flash = { kind: "ok" | "error" | "info"; text: string } | null;
+
+/* Saving a new document navigates from /new to /[id]. React commits that navigation only after the post that follows
+   has finished, so the editor that shows the post's result unmounts at once. A message set just before unmounting is
+   handed to the instance that mounts in the same commit (the editor on the new route) instead of being lost. */
+let carried: Flash = null;
 
 /**
  * Runs server actions with a pending flag and a flash message, refreshing server data afterwards.
@@ -16,6 +21,16 @@ export function useAction() {
   const { verify, confirm } = useDialogs();
   const [pending, start] = useTransition();
   const [flash, setFlash] = useState<Flash>(null);
+  const last = useRef<{ f: Flash; at: number }>({ f: null, at: 0 });
+  const show = useCallback((f: Flash) => { last.current.f = f; last.current.at = Date.now(); setFlash(f); }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adopts a message from the editor that just unmounted
+    if (carried) { setFlash(carried); carried = null; }
+    const mine = last.current;
+    return () => {
+      if (mine.f && Date.now() - mine.at < 2000) { carried = mine.f; setTimeout(() => { carried = null; }, 0); }
+    };
+  }, []);
 
   const call = useCallback(
     <T,>(fn: () => Promise<ActionResult<T>>, after?: (r: ActionResult<T> & { ok: true }) => void) =>
@@ -23,14 +38,14 @@ export function useAction() {
         start(async () => {
           const r = await fn();
           if (r.ok) {
-            setFlash(r.message ? { kind: "ok", text: r.message } : null);
+            show(r.message ? { kind: "ok", text: r.message } : null);
             after?.(r);
             router.refresh();
-          } else setFlash({ kind: "error", text: r.error });
+          } else show({ kind: "error", text: r.error });
           resolve(r);
         });
       }),
-    [router],
+    [router, show],
   );
 
   const post = useCallback(
@@ -47,7 +62,7 @@ export function useAction() {
     [verify, call],
   );
 
-  return { pending, flash, setFlash, call, post, confirm };
+  return { pending, flash, setFlash: show, call, post, confirm };
 }
 
 export function FlashMessage({ flash }: { flash: Flash }) {
