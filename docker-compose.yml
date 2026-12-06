@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: phamatrico-db
+    environment:
+      POSTGRES_USER: phamatrico
+      POSTGRES_PASSWORD: phamatrico
+      POSTGRES_DB: phamatrico
+    ports:
+      - "5433:5432"
+    volumes:
+      - phamatrico-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  phamatrico-data:
