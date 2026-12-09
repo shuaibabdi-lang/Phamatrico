@@ -477,7 +477,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function ld(k){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
     var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
     /* Cost of one unit on a sale or credit: the cost posted with its stock movement, or the item's current cost for older records. */
-    function unitCost(l,it){return (l.ucost!=null&&l.ucost!=='')?+l.ucost:(it&&it.cost?+it.cost:0)}
+    function unitCost(l,it){return (l.ucost!=null&&l.ucost!=='')?+l.ucost:(it&&it.cost?+it.cost*window.ncPcsPer(l.code,l.pw):0)}
     /* Build flat sales lines: every quotation line joined to its item (sub-group, cost) and customer (group) */
     function lines(){
       var items={},custs={};
@@ -784,7 +784,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function stockEntries(kind,no,items){
       var c=CFG[kind];
       return items.map(function(l){
-        var cost=window.ncUnitCost(l.code),q=num(l.qty)*window.ncPcsPer(l.code,l.pw);l.ucost=cost;
+        var cost=window.ncUnitCost(l.code),q=num(l.qty)*window.ncPcsPer(l.code,l.pw);l.ucost=cost*window.ncPcsPer(l.code,l.pw);
         return {date:today(),code:l.code,name:l.name,desc:c.desc,ref:no,io:c.io,qty:q,ucost:cost,total:+(q*cost).toFixed(2),user:user(),pw:l.pw||'W',price:num(l.price),batch:l.batch,expiry:l.expiry};
       });
     }
@@ -1822,7 +1822,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(plan.short.length)return 'Not enough stock: '+plan.short.map(function(s){return s.name+' needs '+s.need+' '+s.pw+', short by '+s.short+' '+s.pw}).join('; ')+'.';
     var entries=[],split=[];
     r.items.forEach(function(l,i){
-      var cost=window.ncUnitCost(l.code);l.ucost=cost;
+      var cost=window.ncUnitCost(l.code);l.ucost=cost*window.ncPcsPer(l.code,l.pw);
       plan.parts[i].forEach(function(p){entries.push({date:window.ncLedger.today(),code:l.code,name:l.name,desc:desc,ref:r.no,io:'OUT',qty:p.pcs,ucost:cost,total:+(p.pcs*cost).toFixed(2),user:r.doneBy||'',pw:l.pw||'W',price:+l.price||0,batch:p.batch,expiry:p.expiry})});
       /* Pending quantity stays on the line: each batch piece records its own quantity, and the last piece carries what was left open. */
       var pendTot=Math.max(0,(l.req!=null?+l.req:(+l.qty||0))-(+l.qty||0)),pieces=window.ncSplitLine(l,plan.parts[i]);
@@ -1891,7 +1891,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function itemByCode(c){return load('nc_inventory_items').filter(function(i){return i.code===c})[0]}
     function nextNo(){var mx=0;rows.forEach(function(r){var n=+String(r.no).replace(/\D/g,'');if(n>mx)mx=n});return 'CINV'+('0000000'+(mx+1)).slice(-7)}
     function lineTotals(l){var base=l.price*l.qty,disc=base*(l.disc||0)/100,vat=(base-disc)*(l.vat||0)/100;return {base:base,disc:disc,vat:vat,total:base-disc+vat}}
-    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it&&it.cost?it.cost*l.qty:0)});return t}
+    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it?window.ncUnitCost(l.code)*window.ncPcsPer(l.code,l.pw)*l.qty:0)});return t}
 
     /* ---------- list ---------- */
     function filtered(){
@@ -2149,7 +2149,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function itemByCode(c){return load('nc_inventory_items').filter(function(i){return i.code===c})[0]}
     function nextNo(){var mx=0;rows.forEach(function(r){var n=+String(r.no).replace(/\D/g,'');if(n>mx)mx=n});return 'SINV'+('0000000'+(mx+1)).slice(-7)}
     function lineTotals(l){var base=l.price*l.qty,disc=base*(l.disc||0)/100,vat=(base-disc)*(l.vat||0)/100;return {base:base,disc:disc,vat:vat,total:base-disc+vat}}
-    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it&&it.cost?it.cost*l.qty:0)});return t}
+    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it?window.ncUnitCost(l.code)*window.ncPcsPer(l.code,l.pw)*l.qty:0)});return t}
 
     /* ---------- list ---------- */
     function filtered(){
