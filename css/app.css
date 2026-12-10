@@ -479,7 +479,7 @@ body.app{padding:16px}
 .qdl dt{color:var(--muted)}.qdl dd{margin:0;font-weight:600;word-break:break-word}
 [hidden]{display:none!important}
 
-/* NOVACORE SHARED WORKSPACE SCALE
+/* PHAMATRICO SHARED WORKSPACE SCALE
    Dashboard stays at 100%. Every other module uses the same
    dashboard-sized workspace, scaled to 90%, while the sidebar/topbar
    remain stationary and only the right-side workspace scrolls. */

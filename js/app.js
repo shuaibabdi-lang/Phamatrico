@@ -54,11 +54,11 @@ document.addEventListener('DOMContentLoaded',function(){
   function setNovaTheme(mode){
     var chosen=mode==='dark'?'dark':'light';
     document.documentElement.setAttribute('data-theme',chosen);
-    try{localStorage.setItem('novacore_theme',chosen)}catch(e){}
+    try{localStorage.setItem('phamatrico_theme',chosen)}catch(e){}
     var toggle=$('themeToggle');
     if(toggle){toggle.textContent=chosen==='dark'?'☀ Light Mode':'☾ Dark Mode';toggle.setAttribute('aria-label',chosen==='dark'?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}
   }
-  var savedTheme='light';try{savedTheme=localStorage.getItem('novacore_theme')||'light'}catch(e){}
+  var savedTheme='light';try{savedTheme=localStorage.getItem('phamatrico_theme')||'light'}catch(e){}
   setNovaTheme(savedTheme);
   $('themeToggle').addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme')||'light';setNovaTheme(current==='dark'?'light':'dark')});
 
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(){$('umenu').hidden=true});
   $('burger').onclick=function(){$('home').classList.toggle('collapsed')};
   $('home').classList.remove('collapsed');
-  var items=[['◔','NovaCore Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿'],['sec-clear','Clear Posted Records','⊘']]]];
+  var items=[['◔','Phamatrico Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿'],['sec-clear','Clear Posted Records','⊘']]]];
   var VT={},PN={};
   $('nav').innerHTML=items.map(function(i,n){
     var sub=i[2]?`<div class='sub${n?'':' open'}' id='sub${n}'>`+i[2].map(function(s){VT[s[0]]=s[1];PN[s[0]]=i[1];return `<button data-view='${s[0]}'>${s[2]?`<span>${s[2]}</span>`:''}${s[1]}</button>`}).join('')+'</div>':'';

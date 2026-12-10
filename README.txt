@@ -1,4 +1,4 @@
-NovaCore front-end (split build)
+Phamatrico front-end (split build)
 
 index.html        page markup (same as before)
 css/app.css       all styles, in the same order as the single-file version
