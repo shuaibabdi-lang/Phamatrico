@@ -479,7 +479,7 @@ body.app{padding:16px}
 .qdl dt{color:var(--muted)}.qdl dd{margin:0;font-weight:600;word-break:break-word}
 [hidden]{display:none!important}
 
-/* PHAMATRICO SHARED WORKSPACE SCALE
+/* MADA TECH SOLUTIONS SHARED WORKSPACE SCALE
    Dashboard stays at 100%. Every other module uses the same
    dashboard-sized workspace, scaled to 90%, while the sidebar/topbar
    remain stationary and only the right-side workspace scrolls. */
@@ -1575,3 +1575,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .ih,.dh,.qhead{position:sticky;top:0;z-index:20;background:linear-gradient(var(--glass),var(--glass)),var(--surface)}
 .ih{margin:0 0 14px;padding-top:14px}
 .dh{margin:0 0 14px;padding-top:24px}
+
+/* Sidebar logo image (icon only; the company name sits beside it) */
+.logo i img{width:100%;height:100%;display:block;object-fit:cover;border-radius:8px}
