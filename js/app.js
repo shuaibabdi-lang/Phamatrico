@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(){$('umenu').hidden=true});
   $('burger').onclick=function(){$('home').classList.toggle('collapsed')};
   $('home').classList.remove('collapsed');
-  var items=[['◔','Phamatrico Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿'],['sec-clear','Clear Posted Records','⊘']]]];
+  var items=[['◔','Phamatrico Analysis',[['dash','Dashboard','◧']]],['▲','Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Adjustments','▤'],['st-mgr','Stock Audit','▣'],['st-entry','Stock Audit Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Customers',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','Financial Records',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin &amp; Users',[['sec-users','Users &amp; Roles','⚿'],['co-details','Company Details','⚙'],['co-invoice','Invoice Appearance','▤'],['co-reps','Sales Representatives','☰'],['sec-clear','Clear Posted Records','⊘']]]];
   var VT={},PN={};
   $('nav').innerHTML=items.map(function(i,n){
     var sub=i[2]?`<div class='sub${n?'':' open'}' id='sub${n}'>`+i[2].map(function(s){VT[s[0]]=s[1];PN[s[0]]=i[1];return `<button data-view='${s[0]}'>${s[2]?`<span>${s[2]}</span>`:''}${s[1]}</button>`}).join('')+'</div>':'';
@@ -122,14 +122,6 @@ document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('.sub.open').forEach(function(s){if(s.id!=='sub'+sel){s.classList.remove('open');s.previousElementSibling.classList.remove('openb')}});
     if(sel!==undefined){b.classList.toggle('openb',$('sub'+sel).classList.toggle('open'))}
   };
-  VT['co-details']='Company Details';PN['co-details']='Setups';VT['co-invoice']='Invoice Appearance';PN['co-invoice']='Setups';VT['co-reps']='Sales Representatives';PN['co-reps']='Setups';
-  (function(){
-    var btn=document.querySelector('.setups'),menu=$('setupsMenu');
-    if(!btn||!menu)return;
-    btn.onclick=function(e){e.stopPropagation();menu.hidden=!menu.hidden};
-    menu.onclick=function(e){var b=e.target.closest('button');if(!b)return;menu.hidden=true;show(b.dataset.view)};
-    document.addEventListener('click',function(){menu.hidden=true});
-  })();
   function show(v){
     document.body.classList.toggle('plain-list',['p-supplier-invoices','s-cash-inv','s-invoice','inv-journal'].indexOf(v)>-1);
     if(!canView(v))v=firstView()||'noaccess';
@@ -4264,7 +4256,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       kpis(c,p,r);
       chart(D,r);
       tables(c,p);
-      $a('arNote').textContent='Sales are after discount, excluding VAT and after posted credit notes. Cost of goods uses each item\'s cost price from Inventory Setup. Gross profit equals the Total Profit on the Sales Report. Net profit is gross profit less the expenses recorded under General Ledger Mgr. Purchases are stock bought: they reduce profit only when the stock is sold, so they are shown for stock and cash context.';
+      $a('arNote').textContent='Sales are after discount, excluding VAT and after posted credit notes. Cost of goods uses each item\'s cost price from Inventory Setup. Gross profit equals the Total Profit on the Sales Report. Net profit is gross profit less the expenses recorded under Financial Records. Purchases are stock bought: they reduce profit only when the stock is sold, so they are shown for stock and cash context.';
     };
 
     $a('arQ').addEventListener('change',function(){
@@ -4643,7 +4635,6 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
   var ROLES_KEY="nc_roles";
   var VIEW_LIST=[];
   items.forEach(function(g){(g[2]||[]).forEach(function(v){VIEW_LIST.push({key:v[0],label:v[1],group:g[1]})})});
-  [['co-details','Company Details'],['co-invoice','Invoice Appearance'],['co-reps','Sales Representatives']].forEach(function(v){VIEW_LIST.push({key:v[0],label:v[1],group:'Setups'})});
   VT['noaccess']='No access';PN['noaccess']='Home';
   /* A permission, not a screen: it is ticked on a role like a screen. The Administrator role always has it. */
   var PERM_BELOW_MIN='perm-sell-below-min';
@@ -4711,9 +4702,6 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       t.style.display=any?'':'none';
       if(sub&&!any)sub.classList.remove('open');
     });
-    document.querySelectorAll('#setupsMenu button[data-view]').forEach(function(b){b.style.display=canView(b.dataset.view)?'':'none'});
-    var sw=document.querySelector('.setups-wrap');
-    if(sw)sw.style.display=[].some.call(document.querySelectorAll('#setupsMenu button[data-view]'),function(x){return x.style.display!=='none'})?'':'none';
   }
   function umsg(id,text){$(id).textContent=text||''}
   /* Delete buttons need a second click: the first click arms the button for four seconds. */

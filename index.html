@@ -40,13 +40,13 @@
 <div class='mainc'>
 <header class='top'>
 <button class='ib' id='burger' aria-label='Toggle menu'>☰</button>
-<div class='setups-wrap'><button class='setups' type='button' aria-haspopup='true'>Setups ▾</button><div class='setups-menu' id='setupsMenu' hidden><button type='button' data-view='co-details'>Company Details</button><button type='button' data-view='co-invoice'>Invoice Appearance</button><button type='button' data-view='co-reps'>Sales Representatives</button></div></div>
+
 <div class='co'><h2>MED-AFRO SUPPLIES LIMITED</h2><div class='red'>Subscription: Lifetime</div></div>
 <span aria-hidden='true' class='country-mark'>KE</span>
 <div class='theme-switch'><button type='button' class='theme-toggle' id='themeToggle' aria-label='Switch to dark mode' title='Switch theme'>☾ Dark Mode</button></div>
 <div class='um'><button id='umb' aria-haspopup='true'><span id='uname'></span> ▾</button><div id='umenu' hidden><button id='chgPw' type='button'>Change password</button><button id='logout'>Log out</button></div></div>
 </header>
-<div class='crumb'><span id='crumbTxt'></span><span class='lic'>Licensed Users: <b>2</b> | Loggedin Users: <b>5</b></span></div>
+<div class='crumb'><span id='crumbTxt'></span></div>
 <div class='scroll'>
 <div class='content' id='v-dash'>
 <div class='dh'><nav class='rtabs' aria-label='Reports'><button type='button' class='rtab on' data-rep='sales' aria-current='page'>SALES REPORT</button><button type='button' class='rtab' data-rep='purchase'>PURCHASE REPORT</button><button type='button' class='rtab' data-rep='analysis'>ANALYSIS REPORT</button></nav><span id='dper'></span></div>
@@ -140,7 +140,7 @@
 </div></div>
 <div class='content' id='v-ij' hidden>
 <div id='ijList'>
-<div class='ih'><h2 class='pt'>Inventory Journals</h2><div class='ia'>
+<div class='ih'><h2 class='pt'>Inventory Adjustments</h2><div class='ia'>
 <button class='ia-f' id='ijFilter'>&#9660; Filters</button><button class='ia-g' id='ijNew'>New</button><button class='ia-b' id='ijEdit'>Edit</button><button class='ia-r' id='ijDel'>Delete</button><button class='ia-g' id='ijPost'>Post</button><button class='ia-o' id='ijExport'>Export</button>
 </div></div>
 <section class='box pad'>
@@ -150,7 +150,7 @@
 </section>
 </div>
 <div id='ijForm' hidden>
-<div class='ih'><h2 class='pt'>New Inventory Journal</h2><div class='ia'><button class='ia-f' id='ijClose'>Close</button></div></div>
+<div class='ih'><h2 class='pt'>New Inventory Adjustment</h2><div class='ia'><button class='ia-f' id='ijClose'>Close</button></div></div>
 <section class='box pad'>
 <div class='ijmeta'><span>Journal No: <b id='ijNo'></b></span><span>Status: <b>Open</b></span><span>User: <b id='ijUser'></b></span></div>
 <form id='ijFormEl' novalidate>
@@ -852,7 +852,7 @@
 <div id='vModal' class='modal' hidden><form class='mbox qf' id='vForm' novalidate>
   <div class='qf-top'>
     <div>
-      <div class='qf-crumb'>Home&nbsp;&nbsp;/&nbsp;&nbsp;Supplier Purchase&nbsp;&nbsp;/&nbsp;&nbsp;Create Supplier Invoice</div>
+      <div class='qf-crumb'>Home&nbsp;&nbsp;/&nbsp;&nbsp;Supplier&nbsp;&nbsp;/&nbsp;&nbsp;Create Supplier Invoice</div>
       <h2 class='qf-title' id='vFt'>Supplier Invoice: <span id='vNoLabel'>New</span><i class='qf-branch' id='vBranchLabel'>MAIN</i></h2>
     </div>
     <div class='qf-actions'>
