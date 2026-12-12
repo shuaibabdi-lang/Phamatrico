@@ -47,7 +47,7 @@
   }
   /* A customer is registered when its record says so. Documents for a customer who is not registered leave out company and payment details. */
   function regCust(c){return !!c&&Number(c.reg)===1}
-  function plainDoc(r,kind){if(!r||r.sample||kind==='cn'||kind==='gr')return false;var id=kind==='quote'?r.customerId:r.acct;return !regCust(ld('nc_customers').filter(function(x){return x.id===id})[0])}
+  function plainDoc(r,kind){if(!r||r.sample||kind==='gr')return false;var id=kind==='quote'?r.customerId:r.acct;return !regCust(ld('nc_customers').filter(function(x){return x.id===id})[0])}
   function paySentence(r){var d=termDays(r.payTerm);return d>0?'Payment within '+d+' days from the date of invoice.':'Payment due on delivery.'}
   /* ---- Invoice layout. One markup is used for the preview, the print window and the downloaded file. ---- */
   function defLogoSrc(){var el=document.getElementById('invDefLogo');return el?el.getAttribute('src')||'':''}
@@ -161,6 +161,7 @@
   }
   /* ---- Credit note and goods returned, on the company letterhead. Follows the credit note sample: company block with logo, customer and document boxes, lines, totals, prepared by and the reason. Preview and print only. ---- */
   function noteHtml(r,kind){
+    var plain=plainDoc(r,kind);
     var p=getProfile(),isCn=kind==='cn',title=isCn?'CREDIT NOTE':'GOODS RETURNED';
     var cust=ld(isCn?'nc_customers':'nc_suppliers_v2').filter(function(c){return c.id===r.acct})[0]||{};
     var refs=[];(r.items||[]).forEach(function(l){if(l.src&&refs.indexOf(String(l.src))<0)refs.push(String(l.src))});
@@ -182,7 +183,7 @@
     if(p.kra)co.push('PIN No: '+esc(p.kra));
     if(p.web)co.push('Web: '+esc(p.web));
     var logo=p.logo||defLogoSrc();
-    var head='<header class="qt-head"><div class="qt-co"><div class="nm">'+esc(p.name)+'</div>'+co.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>'+
+    var head=plain?'':'<header class="qt-head"><div class="qt-co"><div class="nm">'+esc(p.name)+'</div>'+co.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>'+
       (logo?'<img class="qt-logo" src="'+esc(logo)+'" alt="">':'<div></div>')+'</header>';
     var custBox='<div class="qkv"><span class="qk">A/C :</span><span>'+vv(r.acct)+'</span></div>'+
       '<div class="qkv"><span class="qk">'+(isCn?'CUSTOMER':'SUPPLIER')+' :</span><span>'+vv(r.party||cust.name)+'</span></div>'+
@@ -355,11 +356,12 @@
   /* ---- Credit note and goods returned PDF. Drawn with the same layout as the preview and print. ---- */
   function notePdfBytes(r,kind){
     var p=getProfile(),isCn=kind==='cn',title=isCn?'CREDIT NOTE':'GOODS RETURNED';
+    var plain=plainDoc(r,kind);
     var cust=ld(isCn?'nc_customers':'nc_suppliers_v2').filter(function(c){return c.id===r.acct})[0]||{};
     var refs=[];(r.items||[]).forEach(function(l){if(l.src&&refs.indexOf(String(l.src))<0)refs.push(String(l.src))});
     var who=(document.getElementById('uname')||{}).textContent||'';
     var n=new Date(),stamp=pad(n.getDate())+'/'+pad(n.getMonth()+1)+'/'+n.getFullYear()+' '+pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
-    return pdfLogo(p.logo||defLogoSrc()).then(function(logo){
+    return pdfLogo(plain?null:(p.logo||defLogoSrc())).then(function(logo){
       var pages=[],pg=null,y=0;
       var f=function(v){return Number(v).toFixed(2)};
       var ty=function(top){return PDF_H-top};
@@ -389,9 +391,11 @@
       if(p.email)co.push('Email: '+p.email);
       if(p.kra)co.push('PIN No: '+p.kra);
       if(p.web)co.push('Web: '+p.web);
-      text(PDF_M,y+14,String(p.name||''),{size:14,bold:true});
-      co.forEach(function(l,i){text(PDF_M,y+30+i*11,l,{size:8})});
-      y+=Math.max(logoH,30+co.length*11)+8;
+      if(!plain){
+        text(PDF_M,y+14,String(p.name||''),{size:14,bold:true});
+        co.forEach(function(l,i){text(PDF_M,y+30+i*11,l,{size:8})});
+      }
+      y+=plain?0:Math.max(logoH,30+co.length*11)+8;
 
       /* Title */
       text(PDF_M,y+12,title,{size:12,bold:true});
@@ -486,7 +490,7 @@
         var s2='Page '+(i+1)+' of '+nPg,w2=pdfWidth(s2,7.5,false);
         pg.ops.push('0 g BT /F1 7.5 Tf 1 0 0 1 '+f(PDF_W-PDF_M-w2)+' '+f(PDF_M-6)+' Tm ('+pdfText(s2)+') Tj ET');
       });
-      return pdfSerialize(pages,logo);
+      return pdfSerialize(pages,logo,plain);
     });
   }
   function invPdfBytes(r,kind,copy){
