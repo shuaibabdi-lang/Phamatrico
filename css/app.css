@@ -1611,6 +1611,7 @@ th{background:rgba(122,78,45,.1)}
 /* ---- Polish pass: clearer titles, one button style, calmer fields and tables ---- */
 .pt{position:relative;font-size:1.22rem;font-weight:650;letter-spacing:.01em}
 .pt::before{content:'';position:absolute;left:0;top:50%;width:4px;height:68%;transform:translateY(-50%);border-radius:2px;background:var(--primary)}
+.pt{padding-left:14px}
 .ih .pt{padding:0 0 0 14px}
 .ia>button,.iact>button{height:34px;padding:0 16px;border-radius:10px;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);font-weight:600;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,box-shadow .2s,background .2s;cursor:pointer}
 .ia>button:hover,.iact>button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(90,60,30,.14)}
@@ -1624,3 +1625,23 @@ th{background:rgba(122,78,45,.1)}
 #home tbody tr{transition:background .15s}
 #home tbody tr:hover td{background:rgba(137,207,240,.12)}
 .kpi b{font-size:1rem;font-weight:700}
+
+/* ---- Stock alerts and backup on the dashboard ---- */
+.sa-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:14px}
+.sa{min-width:0;padding:16px 18px}
+.sa .tw{overflow-x:auto}
+.sa[hidden]{display:none}
+.sa h3{margin:0 0 12px}
+.sa h4{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1400px){.sa-grid{grid-template-columns:minmax(0,1fr)}}
+.sa-count{background:var(--primary);color:var(--accent-ink);border-radius:999px;padding:1px 9px;font-size:.7rem;letter-spacing:0}
+.sa-empty,.sa-note{color:var(--muted);font-size:.7rem;margin:6px 0}
+.sa-bad{color:#d63a44;font-weight:700}
+.sa-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}
+.sa-form label,.sa-file{display:grid;gap:4px;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sa-form select{min-width:280px}
+.sa-form input{width:150px}
+.sa-file{margin-top:14px}
+.sa-msg{font-size:.7rem;color:var(--ok);min-height:1em;margin:10px 0 0}
+.sa-msg.sa-err{color:#d63a44}
