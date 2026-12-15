@@ -70,6 +70,26 @@ document.addEventListener('DOMContentLoaded',function(){
     $('home').hidden=false;applyNav();show(takeOpenView()||'dash');
     $('uname').textContent=(user.name||user.email.split('@')[0]).toUpperCase();
   }
+  /* After a successful sign-in the Log in page itself is pulled off the top-left corner, and the dashboard (already loaded) shows underneath. Skipped when the user prefers reduced motion. */
+  function loginPageReveal(mainEl,parent,next,look){
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var sheet=document.createElement('div');
+    sheet.className='nc-login-sheet';sheet.setAttribute('aria-hidden','true');
+    sheet.style.backgroundImage=look.image;sheet.style.backgroundColor=look.color;
+    mainEl.hidden=false;
+    sheet.appendChild(mainEl);
+    document.body.appendChild(sheet);
+    var done=false;
+    function finish(){
+      if(done)return;done=true;
+      mainEl.hidden=true;
+      parent.insertBefore(mainEl,next&&next.parentNode===parent?next:null);
+      sheet.remove();
+    }
+    sheet.addEventListener('animationend',function(e){if(e.target===sheet)finish()});
+    setTimeout(finish,1600);
+    sheet.classList.add('go');
+  }
   function showAuth(){
     $('home').hidden=true;document.querySelector('main').hidden=false;document.body.classList.remove('app');
     $('form').reset();say('');
@@ -98,7 +118,11 @@ document.addEventListener('DOMContentLoaded',function(){
       if(u.active===false){say("This account is disabled. Ask an administrator to enable it.","error");return}
       if(!inAccessHours(u)){var hr=roleHours(u);say("Sign-in for this account is allowed only between "+hr.from+" and "+hr.to+".","error");return}
       write(SESSION_KEY,{email:email});
+      var loginLook=getComputedStyle(document.body),loginMain=document.querySelector('main');
+      var look={image:loginLook.backgroundImage,color:loginLook.backgroundColor};
+      var mainParent=loginMain.parentNode,mainNext=loginMain.nextSibling;
       showHome(u);
+      loginPageReveal(loginMain,mainParent,mainNext,look);
     }catch(err){
       say("Something went wrong. Try again.","error");
     }finally{btn.disabled=false}

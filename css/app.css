@@ -1645,3 +1645,8 @@ th{background:rgba(122,78,45,.1)}
 .sa-file{margin-top:14px}
 .sa-msg{font-size:.7rem;color:var(--ok);min-height:1em;margin:10px 0 0}
 .sa-msg.sa-err{color:#d63a44}
+
+/* ---- Sign-in: the Log in page is pulled off the top-left corner to reveal the dashboard ---- */
+.nc-login-sheet{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px 16px;transform-origin:0 0;will-change:transform;pointer-events:none;overflow:hidden}
+.nc-login-sheet.go{animation:ncPeel 1.05s cubic-bezier(.65,0,.25,1) forwards}
+@keyframes ncPeel{0%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(3vw,2vh) rotate(-1.5deg)}100%{transform:translate(118vw,112vh) rotate(8deg)}}
