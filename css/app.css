@@ -1646,7 +1646,7 @@ th{background:rgba(122,78,45,.1)}
 .sa-msg{font-size:.7rem;color:var(--ok);min-height:1em;margin:10px 0 0}
 .sa-msg.sa-err{color:#d63a44}
 
-/* ---- Sign-in: the Log in page is pulled off the top-left corner to reveal the dashboard ---- */
+/* ---- Sign-in: the Log in page melts off the top-left corner in a liquid flow to reveal the dashboard ---- */
 .nc-login-sheet{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px 16px;transform-origin:0 0;will-change:transform;pointer-events:none;overflow:hidden}
-.nc-login-sheet.go{animation:ncPeel 1.05s cubic-bezier(.65,0,.25,1) forwards}
-@keyframes ncPeel{0%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(3vw,2vh) rotate(-1.5deg)}100%{transform:translate(118vw,112vh) rotate(8deg)}}
+.nc-login-sheet.go{animation:ncLiquid 1.2s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes ncLiquid{0%{transform:translate(0,0) scale(1,1);border-radius:0}20%{transform:translate(1vw,1vh) scale(.99,1.02);border-radius:6% 4% 8% 5%/5% 8% 6% 4%}45%{transform:translate(30vw,28vh) scale(.92,1.12) skew(-6deg,3deg);border-radius:40% 25% 30% 45%/30% 45% 20% 35%}75%{transform:translate(85vw,90vh) scale(1.05,.9) skew(4deg,-2deg);border-radius:55% 35% 45% 30%/40% 50% 45% 55%}100%{transform:translate(122vw,118vh) scale(1.15,.8) skew(8deg,-4deg);border-radius:70% 40% 60% 35%/60% 70% 40% 55%}}
