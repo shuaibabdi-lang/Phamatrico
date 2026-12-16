@@ -70,38 +70,11 @@ document.addEventListener('DOMContentLoaded',function(){
     $('home').hidden=false;applyNav();show(takeOpenView()||'dash');
     $('uname').textContent=(user.name||user.email.split('@')[0]).toUpperCase();
   }
-  /* After a successful sign-in the Log in page itself melts off the top-left corner in a liquid flow, and the dashboard (already loaded) shows underneath. An SVG ripple filter warps it while it moves. Skipped when the user prefers reduced motion. */
-  function loginPageReveal(mainEl,parent,next,look){
-    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var NS='http://www.w3.org/2000/svg';
-    var svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');svg.setAttribute('height','0');
-    svg.style.position='absolute';svg.style.width='0';svg.style.height='0';
-    svg.innerHTML='<defs><filter id="ncLiquid" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">'+
-      '<feTurbulence type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="2" seed="7" result="noise">'+
-        '<animate attributeName="baseFrequency" values="0.004 0.012;0.01 0.022;0.004 0.012" dur="1.2s" fill="freeze"/>'+
-      '</feTurbulence>'+
-      '<feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G">'+
-        '<animate attributeName="scale" values="0;90;170;60" keyTimes="0;0.4;0.8;1" dur="1.2s" fill="freeze"/>'+
-      '</feDisplacementMap></filter></defs>';
-    document.body.appendChild(svg);
-    var sheet=document.createElement('div');
-    sheet.className='nc-login-sheet';sheet.setAttribute('aria-hidden','true');
-    sheet.style.backgroundImage=look.image;sheet.style.backgroundColor=look.color;
-    sheet.style.filter='url(#ncLiquid)';
-    mainEl.hidden=false;
-    sheet.appendChild(mainEl);
-    document.body.appendChild(sheet);
-    var done=false;
-    function finish(){
-      if(done)return;done=true;
-      mainEl.hidden=true;
-      parent.insertBefore(mainEl,next&&next.parentNode===parent?next:null);
-      sheet.remove();svg.remove();
-    }
-    sheet.addEventListener('animationend',function(e){if(e.target===sheet)finish()});
-    setTimeout(finish,1700);
-    sheet.classList.add('go');
+  /* After a successful sign-in the dashboard opens as a circle growing from the top-left corner over the Log in page. Uses the View Transitions API where the browser supports it; otherwise the change is instant. Skipped when the user prefers reduced motion. */
+  function circleReveal(change){
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce||!document.startViewTransition){change();return}
+    document.startViewTransition(change);
   }
 
   function showAuth(){
@@ -132,11 +105,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if(u.active===false){say("This account is disabled. Ask an administrator to enable it.","error");return}
       if(!inAccessHours(u)){var hr=roleHours(u);say("Sign-in for this account is allowed only between "+hr.from+" and "+hr.to+".","error");return}
       write(SESSION_KEY,{email:email});
-      var loginLook=getComputedStyle(document.body),loginMain=document.querySelector('main');
-      var look={image:loginLook.backgroundImage,color:loginLook.backgroundColor};
-      var mainParent=loginMain.parentNode,mainNext=loginMain.nextSibling;
-      showHome(u);
-      loginPageReveal(loginMain,mainParent,mainNext,look);
+      circleReveal(function(){showHome(u)});
     }catch(err){
       say("Something went wrong. Try again.","error");
     }finally{btn.disabled=false}
