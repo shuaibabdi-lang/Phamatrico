@@ -4890,8 +4890,10 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
 
   window.ncUsersOpen=function(){renderUsers();renderRoles();umsg('usMsg','');umsg('usRoleMsg','')};
 
-  /* Every page load starts at Log in: a session left from an earlier visit or a refresh is ended here. */
-  drop(SESSION_KEY);
+  /* Every page load starts at Log in: a session left from an earlier visit or a refresh is ended here.
+     The one exception is a company workspace opened straight after its own sign-in (see tenant.js). */
+  var handUser=(window.ncHandedOff&&window.ncHandedOff())?signedInUser():null;
+  if(handUser)showHome(handUser);else drop(SESSION_KEY);
   /* Every 30 seconds: a signed-in user whose allowed hours have ended is signed out. */
   setInterval(function(){
     var s2=read(SESSION_KEY);if(!s2||!s2.email)return;
