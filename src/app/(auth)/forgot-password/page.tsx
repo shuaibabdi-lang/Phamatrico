@@ -1,8 +1,0 @@
-import type { Metadata } from "next";
-import { ForgotForm } from "./form";
-
-export const metadata: Metadata = { title: "Forgot password" };
-
-export default function ForgotPage() {
-  return <ForgotForm />;
-}
