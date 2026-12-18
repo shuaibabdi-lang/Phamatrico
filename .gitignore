@@ -44,3 +44,8 @@ next-env.d.ts
 
 # local database dumps
 backups/
+
+# legacy app (legacy/server.py) local data
+data/
+*.db
+__pycache__/

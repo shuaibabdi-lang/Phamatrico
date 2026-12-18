@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded',function(){
   };
   window.ncCheckLogin=async function(name,pw){return !!(await window.ncFindLogin(name,pw))};
   // Persistent light/dark theme controls in the top-right company header.
-  function setPhamatricoTheme(mode){
+  function setNovaTheme(mode){
     var chosen=mode==='dark'?'dark':'light';
     document.documentElement.setAttribute('data-theme',chosen);
     try{localStorage.setItem('phamatrico_theme',chosen)}catch(e){}
@@ -59,8 +59,8 @@ document.addEventListener('DOMContentLoaded',function(){
     if(toggle){toggle.textContent=chosen==='dark'?'☀ Light Mode':'☾ Dark Mode';toggle.setAttribute('aria-label',chosen==='dark'?'Switch to light mode':'Switch to dark mode');toggle.title=toggle.getAttribute('aria-label')}
   }
   var savedTheme='light';try{savedTheme=localStorage.getItem('phamatrico_theme')||'light'}catch(e){}
-  setPhamatricoTheme(savedTheme);
-  $('themeToggle').addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme')||'light';setPhamatricoTheme(current==='dark'?'light':'dark')});
+  setNovaTheme(savedTheme);
+  $('themeToggle').addEventListener('click',function(){var current=document.documentElement.getAttribute('data-theme')||'light';setNovaTheme(current==='dark'?'light':'dark')});
 
   /* Sign-in only: the screen always starts at Log in. Accounts are added by an Administrator under Users & Roles. */
   function hasActiveAdmin(users){return Object.keys(users).some(function(e){var u=users[e];return !!u&&(u.role||"admin")==="admin"&&u.active!==false})}
@@ -70,6 +70,13 @@ document.addEventListener('DOMContentLoaded',function(){
     $('home').hidden=false;applyNav();show(takeOpenView()||'dash');
     $('uname').textContent=(user.name||user.email.split('@')[0]).toUpperCase();
   }
+  /* After a successful sign-in the dashboard opens as a circle growing from the top-left corner over the Log in page. Uses the View Transitions API where the browser supports it; otherwise the change is instant. Skipped when the user prefers reduced motion. */
+  function circleReveal(change){
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce||!document.startViewTransition){change();return}
+    document.startViewTransition(change);
+  }
+
   function showAuth(){
     $('home').hidden=true;document.querySelector('main').hidden=false;document.body.classList.remove('app');
     $('form').reset();say('');
@@ -98,7 +105,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if(u.active===false){say("This account is disabled. Ask an administrator to enable it.","error");return}
       if(!inAccessHours(u)){var hr=roleHours(u);say("Sign-in for this account is allowed only between "+hr.from+" and "+hr.to+".","error");return}
       write(SESSION_KEY,{email:email});
-      showHome(u);
+      circleReveal(function(){showHome(u)});
     }catch(err){
       say("Something went wrong. Try again.","error");
     }finally{btn.disabled=false}
@@ -109,7 +116,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('click',function(){$('umenu').hidden=true});
   $('burger').onclick=function(){$('home').classList.toggle('collapsed')};
   $('home').classList.remove('collapsed');
-  var items=[['◔','Phamatrico Analysis',[['dash','Dashboard','◧']]],['▲','Stock &amp; Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Journal','▤'],['st-mgr','Stock Take Manager','▣'],['st-entry','Stock Take Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Sales',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier Purchase',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook Manager',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','General Ledger Mgr',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin Mgr',[['sec-users','Users &amp; Roles','⚿'],['sec-clear','Clear Posted Records','⊘']]]];
+  var items=[['◔','Mada Tech Solutions Analysis',[['dash','Dashboard','◧']]],['▲','Inventory',[['inv-setup','Inventory Setup','⚙'],['inv-journal','Inventory Adjustments','▤'],['st-mgr','Stock Audit','▣'],['st-entry','Stock Audit Entry','⊞'],['stock-mgr','Stock Manager','☷'],['price-formula','Price Formula','☑'],['stock-move','Stock Movement','✥'],['inv-reports','Inventory Reports','▦']]],['◉','Customers',[['s-cust-setup','Customer Acct Setup','⚙'],['s-quotes','Quotations','$'],['s-invoice','Sales Invoice','▦'],['s-dnote','Delivery Note','▣'],['s-cash-inv','Cash Invoice','▬'],['s-credit','Credit Notes','↩'],['s-journals','Customer Journals','▤'],['s-ageing','Customer Ageing','▨'],['s-statement','Customer Statement','☰'],['s-reports','Sales Reports','▦']]],['▬','Supplier',[['p-supplier-setup','Supplier Account Setup','⚙'],['p-supplier-invoices','Supplier Invoices','▤'],['p-goods-returned','Goods Returned','↩'],['p-supplier-journals','Supplier Journals','▤'],['p-supplier-ageing','Supplier Ageing','▨'],['p-supplier-statements','Supplier Statements','☰'],['p-purchases-reports','Purchases Reports','▦']]],['▣','Cashbook',[['cb-acc-setup','Cashbook Acc Setup','⚙'],['cb-customer-receipts','Customer Receipts','▤'],['cb-supplier-payments','Supplier Payments','▤']]],['▦','Financial Records',[['gl-exp-setup','Expense Account Setup','⚙'],['gl-expenses','Expenses','▤']]],['⚙','Admin &amp; Users',[['sec-users','Users &amp; Roles','⚿'],['co-details','Company Details','⚙'],['co-invoice','Invoice Appearance','▤'],['co-reps','Sales Representatives','☰'],['sec-clear','Clear Posted Records','⊘']]]];
   var VT={},PN={};
   $('nav').innerHTML=items.map(function(i,n){
     var sub=i[2]?`<div class='sub${n?'':' open'}' id='sub${n}'>`+i[2].map(function(s){VT[s[0]]=s[1];PN[s[0]]=i[1];return `<button data-view='${s[0]}'>${s[2]?`<span>${s[2]}</span>`:''}${s[1]}</button>`}).join('')+'</div>':'';
@@ -122,14 +129,6 @@ document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('.sub.open').forEach(function(s){if(s.id!=='sub'+sel){s.classList.remove('open');s.previousElementSibling.classList.remove('openb')}});
     if(sel!==undefined){b.classList.toggle('openb',$('sub'+sel).classList.toggle('open'))}
   };
-  VT['co-details']='Company Details';PN['co-details']='Setups';VT['co-invoice']='Invoice Appearance';PN['co-invoice']='Setups';VT['co-reps']='Sales Representatives';PN['co-reps']='Setups';
-  (function(){
-    var btn=document.querySelector('.setups'),menu=$('setupsMenu');
-    if(!btn||!menu)return;
-    btn.onclick=function(e){e.stopPropagation();menu.hidden=!menu.hidden};
-    menu.onclick=function(e){var b=e.target.closest('button');if(!b)return;menu.hidden=true;show(b.dataset.view)};
-    document.addEventListener('click',function(){menu.hidden=true});
-  })();
   function show(v){
     document.body.classList.toggle('plain-list',['p-supplier-invoices','s-cash-inv','s-invoice','inv-journal'].indexOf(v)>-1);
     if(!canView(v))v=firstView()||'noaccess';
@@ -477,7 +476,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function ld(k){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
     var esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
     /* Cost of one unit on a sale or credit: the cost posted with its stock movement, or the item's current cost for older records. */
-    function unitCost(l,it){return (l.ucost!=null&&l.ucost!=='')?+l.ucost:(it&&it.cost?+it.cost:0)}
+    function unitCost(l,it){return (l.ucost!=null&&l.ucost!=='')?+l.ucost:(it&&it.cost?+it.cost*window.ncPcsPer(l.code,l.pw):0)}
     /* Build flat sales lines: every quotation line joined to its item (sub-group, cost) and customer (group) */
     function lines(){
       var items={},custs={};
@@ -655,7 +654,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if(byP.length>5){var rest=byP.slice(4).reduce(function(u,o){return u+o.v},0);byP=byP.slice(0,4).concat([{nm:'Others',v:rest}])}
       var tot=byP.reduce(function(u,o){return u+o.v},0),C=2*Math.PI*58,acc=0,seg='';
       byP.forEach(function(o,i){var len=tot?o.v/tot*C:0;seg+="<circle r='58' cx='80' cy='80' fill='none' stroke='"+CL[i]+"' stroke-width='24' stroke-dasharray='"+len+" "+(C-len)+"' stroke-dashoffset='"+(-acc)+"' transform='rotate(-90 80 80)'><title>"+esc(o.nm)+": "+usd(Math.round(o.v))+"</title></circle>";acc+=len});
-      $('dn').innerHTML=byP.length?"<div class='dn'><svg viewBox='0 0 160 160' width='170' role='img' aria-label='Sales by salesperson'>"+seg+"<text class='ax' x='80' y='76' text-anchor='middle'>Total Sales</text><text x='80' y='94' text-anchor='middle' style='font-weight:700;font-size:10px;fill:var(--ink)'>"+usd(Math.round(tot))+"</text></svg><ul class='lg2'>"+byP.map(function(o,i){return "<li><i style='background:"+CL[i]+"'></i>"+esc(o.nm)+' '+(tot?(o.v/tot*100).toFixed(1):'0.0')+"%</li>"}).join('')+"</ul></div>":"<p class='hint'>No sales in this period.</p>";
+      $('dn').innerHTML=byP.length?"<div class='dn'><svg viewBox='0 0 160 160' width='170' role='img' aria-label='Sales by salesperson'>"+seg+"<text class='ax' x='80' y='76' text-anchor='middle'>Total Sales</text><text x='80' y='94' text-anchor='middle' style='font-weight:700;font-size:8.5px;fill:var(--ink)'>"+usd(Math.round(tot))+"</text></svg><ul class='lg2'>"+byP.map(function(o,i){return "<li><i style='background:"+CL[i]+"'></i>"+esc(o.nm)+' '+(tot?(o.v/tot*100).toFixed(1):'0.0')+"%</li>"}).join('')+"</ul></div>":"<p class='hint'>No sales in this period.</p>";
       /* Item sub-group bars */
       var cv=CT.map(function(nm){return agg(L,a,b,{r:F.r,c:nm,p:F.p}).s}),cmx=Math.max.apply(null,cv.concat([1]));
       $('bc').innerHTML=CT.length?CT.map(function(nm,i){return "<div class='hb'><span>"+esc(nm)+"</span><div><i style='width:"+(cv[i]/cmx*100)+"%'></i></div><b>"+usd(Math.round(cv[i]))+"</b></div>"}).join(''):"<p class='hint'>No item sales yet.</p>";
@@ -784,7 +783,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function stockEntries(kind,no,items){
       var c=CFG[kind];
       return items.map(function(l){
-        var cost=window.ncUnitCost(l.code),q=num(l.qty)*window.ncPcsPer(l.code,l.pw);l.ucost=cost;
+        var cost=window.ncUnitCost(l.code),q=num(l.qty)*window.ncPcsPer(l.code,l.pw);l.ucost=cost*window.ncPcsPer(l.code,l.pw);
         return {date:today(),code:l.code,name:l.name,desc:c.desc,ref:no,io:c.io,qty:q,ucost:cost,total:+(q*cost).toFixed(2),user:user(),pw:l.pw||'W',price:num(l.price),batch:l.batch,expiry:l.expiry};
       });
     }
@@ -1250,14 +1249,14 @@ document.addEventListener('DOMContentLoaded',function(){
       s.textContent=[
         '.rt-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:950;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}',
         '.rt-top{z-index:960}',
-        '.rt-dlg{background:#fff;color:#222;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.25);width:100%;max-width:520px;font-size:13px;display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box}',
+        '.rt-dlg{background:#fff;color:#222;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.25);width:100%;max-width:520px;font-size:11.05px;display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box}',
         '.rt-wide{max-width:1100px}',
         '.rt-sm{max-width:620px}',
-        '.rt-dh{display:flex;align-items:center;gap:10px;font-size:15px}',
-        '.rt-dsub{flex:1;color:#555;font-size:13px}',
-        '.rt-x{border:0;background:none;font-size:20px;cursor:pointer;margin-left:auto}',
+        '.rt-dh{display:flex;align-items:center;gap:10px;font-size:12.75px}',
+        '.rt-dsub{flex:1;color:#555;font-size:11.05px}',
+        '.rt-x{border:0;background:none;font-size:17px;cursor:pointer;margin-left:auto}',
         '.rt-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}',
-        '.rt-bar label,.rt-fields label,.rt-kv span{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444}',
+        '.rt-bar label,.rt-fields label,.rt-kv span{display:flex;flex-direction:column;gap:3px;font-size:10.2px;color:#444}',
         '.rt-grow{flex:1;min-width:180px}',
         '.rt-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
         '.rt-col{min-width:0}',
@@ -1271,14 +1270,14 @@ document.addEventListener('DOMContentLoaded',function(){
         '.rt-click:hover,.rt-on{background:#eef5ff}',
         '.rt-fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}',
         '.rt-fields input{min-width:140px}',
-        '.rt-sum{display:flex;gap:18px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;font-size:13px}',
+        '.rt-sum{display:flex;gap:18px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;font-size:11.05px}',
         '.rt-sum div{display:flex;flex-direction:column;align-items:flex-end}',
         '.rt-sum span{color:#555}',
-        '.rt-tot b{font-size:15px}',
+        '.rt-tot b{font-size:12.75px}',
         '.rt-err{color:#b00020;min-height:16px;margin-top:6px}',
         '.rt-okmsg{color:#1b6e2e;margin-top:6px}',
         '.rt-acts{white-space:nowrap}',
-        '.rt-link{border:0;background:none;color:#0b5ed7;cursor:pointer;padding:2px 4px;font-size:13px}',
+        '.rt-link{border:0;background:none;color:#0b5ed7;cursor:pointer;padding:2px 4px;font-size:11.05px}',
         '.rt-warn{color:#b02a37}',
         '.rt-ok{border:1px solid #1b7f3b;background:#1b7f3b;color:#fff;border-radius:4px;padding:3px 10px;cursor:pointer}',
         '.rt-no{border:1px solid #b02a37;background:#fff;color:#b02a37;border-radius:4px;padding:3px 8px;cursor:pointer}',
@@ -1287,42 +1286,42 @@ document.addEventListener('DOMContentLoaded',function(){
         '.rt-kv{display:grid;grid-template-columns:auto auto;gap:4px 12px;justify-content:start}',
         '.rt-muted{color:#888}',
         '.rt-tick{color:#1b7f3b}',
-        '.rt-crumb{font-size:12px;color:#555;margin:0 0 6px 2px}',
+        '.rt-crumb{font-size:10.2px;color:#555;margin:0 0 6px 2px}',
         '.rt-cb{width:30px;text-align:center}',
         '.rt-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}',
         '.rt-main{min-width:0}',
         '.rt-det{padding:12px}',
-        '.rt-dhead{display:flex;gap:18px;align-items:center;border-bottom:1px solid #ddd;padding-bottom:6px;margin-bottom:10px;font-size:13px}',
-        '.rt-meta{color:#555;font-size:12px}',
+        '.rt-dhead{display:flex;gap:18px;align-items:center;border-bottom:1px solid #ddd;padding-bottom:6px;margin-bottom:10px;font-size:11.05px}',
+        '.rt-meta{color:#555;font-size:10.2px}',
         '.rt-st-open{color:#c0392b}',
         '.rt-st-ok{color:#1b7f3b}',
         '.rt-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}',
-        '.rt-f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px;font-size:12px}',
+        '.rt-f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px;font-size:10.2px}',
         '.rt-fl{color:#333}',
         '.rt-f input,.rt-f textarea{width:100%;box-sizing:border-box;padding:4px 6px;border:1px solid #cfd6e0;border-radius:4px;background:#eef1f5;font:inherit;color:#222}',
         '.rt-f textarea{min-height:58px;resize:vertical}',
         '.rt-pair{display:flex;gap:4px;min-width:0}',
         '.rt-pair input:first-child{max-width:38%}',
         '.rt-dots{border:1px solid #cfd6e0;background:#fff;border-radius:4px;padding:0 8px;cursor:pointer}',
-        '.rt-lbl{border:0;background:none;color:#0b5ed7;text-decoration:underline;cursor:pointer;padding:0;font-size:12px;text-align:left}',
-        '.rt-idhead{display:flex;gap:12px;align-items:center;margin:12px 0 6px;font-size:13px}',
-        '.rt-plus{color:#c0392b;font-size:15px}',
+        '.rt-lbl{border:0;background:none;color:#0b5ed7;text-decoration:underline;cursor:pointer;padding:0;font-size:10.2px;text-align:left}',
+        '.rt-idhead{display:flex;gap:12px;align-items:center;margin:12px 0 6px;font-size:11.05px}',
+        '.rt-plus{color:#c0392b;font-size:12.75px}',
         '.rt-spacer{flex:1}',
-        '.rt-entry{width:100%;border-collapse:collapse;font-size:12px}',
+        '.rt-entry{width:100%;border-collapse:collapse;font-size:10.2px}',
         '.rt-entry th,.rt-entry td{padding:4px;text-align:left;border-bottom:1px solid #eee}',
         '.rt-entry input{width:100%;box-sizing:border-box;padding:4px;border:1px solid #cfd6e0;background:#eef1f5}',
-        '.rt-linehead{display:flex;gap:12px;align-items:center;margin:12px 0 6px;font-size:12px}',
-        '.rt-lines td,.rt-lines th{font-size:12px}',
+        '.rt-linehead{display:flex;gap:12px;align-items:center;margin:12px 0 6px;font-size:10.2px}',
+        '.rt-lines td,.rt-lines th{font-size:10.2px}',
         '.rt-sel td{background:#fff6e5}',
-        '.rt-tfoot{text-align:right;font-size:12px;color:#444;margin-top:6px}',
-        '.rt-side{font-size:12px;position:sticky;top:12px}',
+        '.rt-tfoot{text-align:right;font-size:10.2px;color:#444;margin-top:6px}',
+        '.rt-side{font-size:10.2px;position:sticky;top:12px}',
         '.rt-sh{font-weight:700;text-align:center;margin:6px 0 8px}',
         '.rt-sr{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}',
         '.rt-sr input{width:60px;text-align:right;border:1px solid #cfd6e0;background:#eef1f5}',
         '.rt-sug{border:1px solid #cfd6e0;border-radius:4px;background:#fff;max-height:220px;overflow:auto;margin:6px 0 10px}',
-        '.rt-sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:6px 8px;cursor:pointer;font:inherit;font-size:12px}',
+        '.rt-sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f5;background:#fff;padding:6px 8px;cursor:pointer;font:inherit;font-size:10.2px}',
         '.rt-sug button:hover{background:#eef4ff}',
-        '.rt-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid #cfd6e0;border-radius:4px;padding:3px 8px;background:#f7f9fc;font-size:12px}'
+        '.rt-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid #cfd6e0;border-radius:4px;padding:3px 8px;background:#f7f9fc;font-size:10.2px}'
       ].join('\n');
       document.head.appendChild(s);
     }
@@ -1560,8 +1559,8 @@ document.addEventListener('DOMContentLoaded',function(){
     if(document.getElementById('nplStyle'))return;
     var st=document.createElement('style');st.id='nplStyle';
     st.textContent='.npl-back{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:9999}'+
-      '.npl-dlg{width:380px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25);font:14px/1.3 Arial,sans-serif;color:#222}'+
-      '.npl-h{padding:16px 20px;font-size:18px;border-bottom:1px solid #e5e7eb}'+
+      '.npl-dlg{width:380px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25);font:11.9px/1.3 Arial,sans-serif;color:#222}'+
+      '.npl-h{padding:16px 20px;font-size:15.3px;border-bottom:1px solid #e5e7eb}'+
       '.npl-body{padding:14px 20px}'+
       '.npl-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:400}'+
       '.npl-l{width:130px;flex:none;font-weight:400}'+
@@ -1822,7 +1821,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(plan.short.length)return 'Not enough stock: '+plan.short.map(function(s){return s.name+' needs '+s.need+' '+s.pw+', short by '+s.short+' '+s.pw}).join('; ')+'.';
     var entries=[],split=[];
     r.items.forEach(function(l,i){
-      var cost=window.ncUnitCost(l.code);l.ucost=cost;
+      var cost=window.ncUnitCost(l.code);l.ucost=cost*window.ncPcsPer(l.code,l.pw);
       plan.parts[i].forEach(function(p){entries.push({date:window.ncLedger.today(),code:l.code,name:l.name,desc:desc,ref:r.no,io:'OUT',qty:p.pcs,ucost:cost,total:+(p.pcs*cost).toFixed(2),user:r.doneBy||'',pw:l.pw||'W',price:+l.price||0,batch:p.batch,expiry:p.expiry})});
       /* Pending quantity stays on the line: each batch piece records its own quantity, and the last piece carries what was left open. */
       var pendTot=Math.max(0,(l.req!=null?+l.req:(+l.qty||0))-(+l.qty||0)),pieces=window.ncSplitLine(l,plan.parts[i]);
@@ -1891,7 +1890,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function itemByCode(c){return load('nc_inventory_items').filter(function(i){return i.code===c})[0]}
     function nextNo(){var mx=0;rows.forEach(function(r){var n=+String(r.no).replace(/\D/g,'');if(n>mx)mx=n});return 'CINV'+('0000000'+(mx+1)).slice(-7)}
     function lineTotals(l){var base=l.price*l.qty,disc=base*(l.disc||0)/100,vat=(base-disc)*(l.vat||0)/100;return {base:base,disc:disc,vat:vat,total:base-disc+vat}}
-    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it&&it.cost?it.cost*l.qty:0)});return t}
+    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it?window.ncUnitCost(l.code)*window.ncPcsPer(l.code,l.pw)*l.qty:0)});return t}
 
     /* ---------- list ---------- */
     function filtered(){
@@ -2149,7 +2148,7 @@ document.addEventListener('DOMContentLoaded',function(){
     function itemByCode(c){return load('nc_inventory_items').filter(function(i){return i.code===c})[0]}
     function nextNo(){var mx=0;rows.forEach(function(r){var n=+String(r.no).replace(/\D/g,'');if(n>mx)mx=n});return 'SINV'+('0000000'+(mx+1)).slice(-7)}
     function lineTotals(l){var base=l.price*l.qty,disc=base*(l.disc||0)/100,vat=(base-disc)*(l.vat||0)/100;return {base:base,disc:disc,vat:vat,total:base-disc+vat}}
-    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it&&it.cost?it.cost*l.qty:0)});return t}
+    function totals(){var t={nett:0,tax:0,disc:0,total:0,qty:0,excl:0,cost:0};lines.forEach(function(l){var x=lineTotals(l),it=itemByCode(l.code);t.nett+=x.base-x.disc;t.tax+=x.vat;t.disc+=x.disc;t.total+=x.total;t.qty+=l.qty;t.excl+=x.base;t.cost+=(it?window.ncUnitCost(l.code)*window.ncPcsPer(l.code,l.pw)*l.qty:0)});return t}
 
     /* ---------- list ---------- */
     function filtered(){
@@ -4264,7 +4263,7 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       kpis(c,p,r);
       chart(D,r);
       tables(c,p);
-      $a('arNote').textContent='Sales are after discount, excluding VAT and after posted credit notes. Cost of goods uses each item\'s cost price from Inventory Setup. Gross profit equals the Total Profit on the Sales Report. Net profit is gross profit less the expenses recorded under General Ledger Mgr. Purchases are stock bought: they reduce profit only when the stock is sold, so they are shown for stock and cash context.';
+      $a('arNote').textContent='Sales are after discount, excluding VAT and after posted credit notes. Cost of goods uses each item\'s cost price from Inventory Setup. Gross profit equals the Total Profit on the Sales Report. Net profit is gross profit less the expenses recorded under Financial Records. Purchases are stock bought: they reduce profit only when the stock is sold, so they are shown for stock and cash context.';
     };
 
     $a('arQ').addEventListener('change',function(){
@@ -4643,7 +4642,6 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
   var ROLES_KEY="nc_roles";
   var VIEW_LIST=[];
   items.forEach(function(g){(g[2]||[]).forEach(function(v){VIEW_LIST.push({key:v[0],label:v[1],group:g[1]})})});
-  [['co-details','Company Details'],['co-invoice','Invoice Appearance'],['co-reps','Sales Representatives']].forEach(function(v){VIEW_LIST.push({key:v[0],label:v[1],group:'Setups'})});
   VT['noaccess']='No access';PN['noaccess']='Home';
   /* A permission, not a screen: it is ticked on a role like a screen. The Administrator role always has it. */
   var PERM_BELOW_MIN='perm-sell-below-min';
@@ -4711,9 +4709,6 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
       t.style.display=any?'':'none';
       if(sub&&!any)sub.classList.remove('open');
     });
-    document.querySelectorAll('#setupsMenu button[data-view]').forEach(function(b){b.style.display=canView(b.dataset.view)?'':'none'});
-    var sw=document.querySelector('.setups-wrap');
-    if(sw)sw.style.display=[].some.call(document.querySelectorAll('#setupsMenu button[data-view]'),function(x){return x.style.display!=='none'})?'':'none';
   }
   function umsg(id,text){$(id).textContent=text||''}
   /* Delete buttons need a second click: the first click arms the button for four seconds. */
@@ -4895,8 +4890,10 @@ $q('qCustomerSearch').onkeydown=function(e){if(e.key==='Escape')$q('qCustomerSug
 
   window.ncUsersOpen=function(){renderUsers();renderRoles();umsg('usMsg','');umsg('usRoleMsg','')};
 
-  /* Every page load starts at Log in: a session left from an earlier visit or a refresh is ended here. */
-  drop(SESSION_KEY);
+  /* Every page load starts at Log in: a session left from an earlier visit or a refresh is ended here.
+     The one exception is a company workspace opened straight after its own sign-in (see tenant.js). */
+  var handUser=(window.ncHandedOff&&window.ncHandedOff())?signedInUser():null;
+  if(handUser)showHome(handUser);else drop(SESSION_KEY);
   /* Every 30 seconds: a signed-in user whose allowed hours have ended is signed out. */
   setInterval(function(){
     var s2=read(SESSION_KEY);if(!s2||!s2.email)return;

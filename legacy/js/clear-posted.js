@@ -65,7 +65,7 @@
     ALL.concat(['nc_allocations']).forEach(function(k){backup[k]=localStorage.getItem(k)});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));
-    a.download='phamatrico-backup-before-posted-clear.json';
+    a.download='mada-tech-backup-before-posted-clear.json';
     a.click();
     ALL.forEach(function(k){localStorage.setItem(k,JSON.stringify(p.keep[k]))});
     // Receipt and payment allocations come only from posted records, so none can stay.
